@@ -1,0 +1,11 @@
+# dsh-plugin-custodian bundle patch.
+#
+# One host row. The browser half needs no row of its own: package.json's
+# `dsh.client` makes the Client module system serve ./client.js and register its
+# factory, and that factory mounts the "DeepSeek Harness 插件管理器" settings section.
+#
+# The row is inserted (never an override): this bundle owns no shipped row and
+# the profile layer keeps any config the user writes here across upgrades.
+- insert:
+    - id: plugin-custodian
+      name: 'dsh-plugin-custodian'

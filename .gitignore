@@ -1,0 +1,12 @@
+node_modules/
+coverage/
+*.log
+*.dshpm
+*.tgz
+.env
+.DS_Store
+Thumbs.db
+
+# 自检产生的临时导出目录
+.tmp-export-*/
+.tmp-*/

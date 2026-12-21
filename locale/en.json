@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "DeepSeek Harness Plugin Manager",
+    "description": "One place to manage installed plugins: groups, enable/disable, reload, component switches, notes, integrity checks, update checks, backup and reset."
+  }
+}

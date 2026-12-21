@@ -1,0 +1,69 @@
+{
+  "name": "dsh-plugin-custodian",
+  "version": "0.1.0",
+  "description": "DeepSeek Harness 插件管理器：分组归类、启停与重载、组件开关、插件备注、完整性校验、更新检查、备份导入与一键重置。",
+  "private": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/StarryLumeH/dsh-plugin-custodian.git"
+  },
+  "homepage": "https://github.com/StarryLumeH/dsh-plugin-custodian#readme",
+  "bugs": {
+    "url": "https://github.com/StarryLumeH/dsh-plugin-custodian/issues"
+  },
+  "author": "StarryLumeH",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "locale/",
+    "lib/",
+    "README.md",
+    "LICENSE"
+  ],
+  "icon": "./icon.svg",
+  "dependencies": {
+    "hash-wasm": "^4.11.0"
+  },
+  "scripts": {
+    "test": "node test/selftest.mjs && node test/client-smoke.mjs && node test/registry-test.mjs && node test/host-smoke.mjs && node test/import-verify-test.mjs && node test/update-transaction-test.mjs && node test/architecture.mjs && node test/check-imports.mjs && node test/check-package.mjs"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "plugin-manager",
+    "plugin-custodian",
+    "backup",
+    "integrity"
+  ],
+  "engines": {
+    "node": ">=22.12.0",
+    "dsh": "^0.3.0-rc.4"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": []
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT"
+}
