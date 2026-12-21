@@ -6,7 +6,7 @@
 
 <p>插件越装越多之后，你需要的那一层。</p>
 
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 [![npm](https://img.shields.io/npm/v/dsh-plugin-custodian?color=cb2827)](https://www.npmjs.com/package/dsh-plugin-custodian)
 [![Node](https://img.shields.io/badge/node-%E2%89%A522.12-229922)](package.json)
 [![DSH](https://img.shields.io/badge/DSH-0.3.x-4f46e5)](https://github.com/deepseek-ai/deepseek-harness)
@@ -183,6 +183,10 @@ npm test
 
 ## 许可
 
-MIT。界面图标来自 [Lucide](https://lucide.dev)（ISC License）。
+**MITNC-1.0（MIT + NO CLAUDE）**：对所有人保持 MIT 式宽松授权（可自由使用、修改、分发，包括商用），但明确排除 Anthropic, PBC 及其关联方（定义见 [LICENSE](LICENSE)）。
+
+这是 source-available 许可证变体，因排除特定主体，不属于 OSI 批准的开源许可证。许可证原文见 [the-shop/mitnc](https://github.com/the-shop/mitnc/blob/main/LICENSE)。
+
+界面图标来自 [Lucide](https://lucide.dev)（ISC License）。
 
 > 实现细节请看仓库源码。这套机制针对改包、坏包、脏包，不针对能改程序本身的人。
