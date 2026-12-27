@@ -10,3 +10,11 @@ Thumbs.db
 # 自检产生的临时导出目录
 .tmp-export-*/
 .tmp-*/
+
+# 只保存在仓库外的内部资料，避免误提交
+private-docs/
+docs/ARCHITECTURE.md
+docs/SECURITY.md
+docs/HANDOFF.md
+CHANGELOG.md
+.env.*

@@ -1,5 +1,5 @@
 /**
- * check-package.mjs —— 发布包边界守卫（阶段二：把内部文档挡在 npm 之外）。
+ * check-package.mjs —— 发布包边界守卫（把内部文档挡在 GitHub Release 的 tarball 之外）。
  *
  * npm 的规则是：只要 `package.json` 里有 `files`，它就是一个**白名单**——没写进去的
  * 目录（`docs/`、`test/`、`node_modules/`）永远不会被发布；根目录的 `.npmignore`

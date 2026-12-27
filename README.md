@@ -7,7 +7,6 @@
 <p>插件越装越多之后，你需要的那一层。</p>
 
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
-[![npm](https://img.shields.io/npm/v/dsh-plugin-custodian?color=cb2827)](https://www.npmjs.com/package/dsh-plugin-custodian)
 [![Node](https://img.shields.io/badge/node-%E2%89%A522.12-229922)](package.json)
 [![DSH](https://img.shields.io/badge/DSH-0.3.x%20%7C%200.4.x-4f46e5)](https://github.com/deepseek-ai/deepseek-harness)
 ![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)
@@ -73,11 +72,26 @@ DSH 自带的插件页能做三件事：装、删、更新。装到二三十个�
 
 ## 安装
 
-```bash
-dsh plugin --profile desktop add dsh-plugin-custodian
+本插件只通过 GitHub 发布，不发布到 npm。任选一种方式安装：
+
+### 从 GitHub Release 安装（推荐）
+
+打开 [Releases](https://github.com/StarryLumeH/dsh-plugin-custodian/releases)，下载最新的
+`dsh-plugin-custodian-<version>.tgz`，然后在 PowerShell 执行：
+
+```powershell
+dsh plugin --profile desktop add .\dsh-plugin-custodian-<version>.tgz
 ```
 
-然后点左侧栏的 **插件管理器**。
+### 从 Git 安装
+
+```powershell
+dsh plugin --profile desktop add github:StarryLumeH/dsh-plugin-custodian#<commit>
+```
+
+推荐锁定完整 commit SHA；本插件没有构建步骤，安装时不需要批准构建脚本。
+
+装好后点左侧栏的 **插件管理器**。
 
 | 项 | 要求 |
 |---|---|
@@ -156,9 +170,21 @@ HMR 模式下 `installBundle` 拒绝覆盖已存在的 bundle（`already-install
 
 一键重置是同一套逻辑的极端版：先把能备份的都备份，卸载除自己以外的全部插件，重启后按备份把分组、备注、归属和插件本体恢复回来。
 
+## 自身更新（GitHub Releases）
+
+插件管理器自身改为检查 **GitHub Releases 最新正式版**，不再依赖 npm 发布：
+
+- 每次打开 DSH 自动检查一次（可在「关于 → 自身更新设置」改成每周 / 每月 / 关闭）；也可以点「检查更新」手动刷新
+- 读取 `GET https://api.github.com/repos/StarryLumeH/dsh-plugin-custodian/releases/latest`，取 `tag_name`（约定 `v0.1.2` 格式），与本地 `package.json` 的 `version` 做 semver 比较；只接受正式版
+- 发现更高版本时，在插件页面顶部和「关于」页显示「发现新版本 vX.Y.Z」；点击后打开更新对话框
+- 对话框提供可复制的 PowerShell 命令：用户完全退出 DSH 后，在终端执行该命令，从 GitHub Release 下载 `dsh-plugin-custodian-<version>.tgz`，再交给 `dsh plugin --profile <当前 profile> add` 安装
+- **不会自动下载、自动安装或替换任何文件**；检查本身只读 GitHub API 元数据
+
+发布新版本时需要：在 GitHub Releases 创建 tag（如 `v0.1.2`），并上传 `npm pack` 生成的 `dsh-plugin-custodian-0.1.2.tgz`。没有正式版时检查会明确提示；Release 缺少对应 `.tgz` 时对话框会提示去 Release 页面手动下载。
+
 ## 已知限制
 
-- **自身更新**：只在 npm 上出现更高版本时提示；刚发布或本地 `link:` 安装的版本不会提示自己
+- **自身更新**：GitHub API 未登录请求有限额（60 次/小时/IP），超限会提示稍后再试；自动检查每次启动 DSH 只发一次请求。Release 的 tag 与 `.tgz` 命名需要遵守上面的约定
 - **pnpm 11**：带 `prepare` 的插件可能出现 `pendingBuilds`，需要去原生插件页批准构建脚本，本插件目前只做提示
 - **别两边同时更新**：原生插件页也能更新第三方插件，与本插件的更新功能重叠
 - **平台**：只在 Windows + DSH 0.4.0-rc.1 上实测过，macOS / Linux 未验证
@@ -177,7 +203,7 @@ HMR 模式下 `installBundle` 拒绝覆盖已存在的 bundle（`already-install
 npm test
 ```
 
-49 项纯逻辑用例、六个页签的真实渲染、**导入三阶段的渲染**（选择页 / 核验页三种结论 / AI 承诺页）、`pluginManager` 适配链路、宿主装配冒烟（27 条路由 + 写请求来源）、源核验 6 条离线用例（通道不可达 / 三种结论 / latest 解析 / 取消 / 核验中断 / 计划指纹）、更新事务 6 条离线用例、一条结构守卫（分层依赖 / 单一入口 / 客户端单文件 / 前后端规则一致），外加一条发布包边界检查（确保 `docs/`、`test/` 不会被打进 npm 包）。
+49 项纯逻辑用例、六个页签的真实渲染、**导入三阶段的渲染**（选择页 / 核验页三种结论 / AI 承诺页）、自身更新对话框渲染与命令断言、`pluginManager` 适配链路、宿主装配冒烟（26 条路由 + 写请求来源）、源核验 6 条离线用例（通道不可达 / 三种结论 / latest 解析 / 取消 / 核验中断 / 计划指纹）、更新事务 6 条离线用例、自身更新离线用例（GitHub 正式版比较 / 资产选择 / 命令生成 / 错误映射 / 内置组件拦截）、一条结构守卫（分层依赖 / 单一入口 / 客户端单文件 / 前后端规则一致），外加一条发布包边界检查（确保 `docs/`、`test/` 不会被打进发布用 tarball）。
 
 没有构建步骤：`client.js` 就是发布产物，宿主直接执行 `index.js`。
 

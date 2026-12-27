@@ -441,59 +441,67 @@ window.__ModuleLoader__.load({
         'DSH exposes no API to remove other plugins\u2019 settings entries, so this plugin is the unified entry instead of deleting others.',
       ],
       'about.dataDir': ['数据目录', 'Data directory'],
-      'about.updateTitle': ['更新设置', 'Update settings'],
+      'about.updateTitle': ['自身更新设置', 'Self-update settings'],
       'about.updateHint': [
-        '这里管理的是 DeepSeek Harness 插件管理器自身的更新；其他插件的更新请去「更新插件」页签。',
-        'This manages updates for DeepSeek Harness Plugin Manager itself. Update other plugins on the Updates tab.',
+        '这里检查插件管理器自身在 GitHub Releases 上的正式版；其他插件的更新请去「更新插件」页签。',
+        'Checks stable releases of Plugin Manager itself on GitHub Releases. Update other plugins on the Updates tab.',
       ],
       'about.checkSelfUpdate': ['检查更新', 'Check for updates'],
       'about.checking': ['检查中…', 'Checking…'],
       'about.updateSettings': ['更新设置', 'Update settings'],
       'about.frequency': ['检测频率', 'Check frequency'],
-      'about.freqOpen': ['打开时自动检查', 'On open'],
+      'about.freqOpen': ['打开 DSH 时检查一次', 'On DSH launch'],
       'about.freqWeekly': ['每周', 'Weekly'],
       'about.freqMonthly': ['每月', 'Monthly'],
       'about.freqOff': ['关闭', 'Off'],
       'about.lastCheck': ['上次检查：{time}', 'Last checked: {time}'],
       'about.upToDate': ['当前已是最新版本。', 'You are on the latest version.'],
       'about.checkFailed': ['检查更新失败：{reason}', 'Update check failed: {reason}'],
-      'about.selfDev': ['当前是开发链接版本，不能自动更新；请手动替换本地代码。', 'This is a linked development copy; update it manually.'],
-      'about.selfUnpublished': ['当前版本未发布到 npm，暂时无法自动检查更新。', 'This version is not published to npm, so automatic updates are unavailable.'],
+      'about.noRelease': ['GitHub 上还没有发布任何正式版。', 'No stable GitHub Release has been published yet.'],
+      'about.rateLimited': ['GitHub API 请求已达限额，请稍后再试。', 'GitHub API rate limit reached; try again later.'],
       'about.currentVersion': ['当前版本：{v}', 'Current version: {v}'],
       'about.latestVersion': ['最新版本：{v}', 'Latest version: {v}'],
-      'about.newVersionTitle': ['检测到新版本，是否更新？', 'A new version is available. Update now?'],
-      'about.forcedTitle': ['需要强制更新', 'Required update'],
-      'about.forcedBody': [
-        '该版本包含重大安全修复，必须更新后才能继续使用 DeepSeek Harness 插件管理器。',
-        'This release contains an important security fix. You must update before using DeepSeek Harness Plugin Manager again.',
+      'about.updateBanner': ['发现新版本 v{version}', 'New version v{version} is available'],
+      'about.viewUpdate': ['查看更新', 'View update'],
+      'about.newVersionTitle': ['发现新版本 v{version}', 'New version v{version} is available'],
+      'about.updateStepsTitle': ['更新步骤', 'How to update'],
+      'about.updateStep1': ['点击下方「复制命令」。', 'Click "Copy command" below.'],
+      'about.updateStep2': ['完全退出 DeepSeek Harness（包括系统托盘）。', 'Quit DeepSeek Harness completely, including the system tray.'],
+      'about.updateStep3': [
+        '打开 PowerShell，粘贴命令并按回车执行；它会从 GitHub Releases 下载安装包并安装到当前 profile。',
+        'Open PowerShell, paste the command and press Enter; it downloads the package from GitHub Releases and installs it into this profile.',
+      ],
+      'about.updateStep4': ['重新打开 DeepSeek Harness。', 'Reopen DeepSeek Harness.'],
+      'about.copyCommand': ['复制命令', 'Copy command'],
+      'about.copied': ['已复制', 'Copied'],
+      'about.copyFailed': ['复制失败，请手动选中命令复制', 'Copy failed; select and copy the command manually'],
+      'about.commandLabel': ['安装命令', 'Install command'],
+      'about.openRelease': ['打开 GitHub Release 页面', 'Open GitHub Release page'],
+      'about.noAsset': [
+        '这个 Release 没有提供安装包（{name}），请前往 Release 页面手动下载。',
+        'This release does not include the package ({name}); download it from the Release page.',
       ],
       'about.remindLater': ['稍后提醒', 'Remind me later'],
       'about.skipVersion': ['跳过该版本', 'Skip this version'],
-      'about.updateNow': ['立即更新', 'Update now'],
-      'about.updating': ['更新中…', 'Updating…'],
-      'about.exit': ['退出', 'Exit'],
-      'about.exitHint': ['如果窗口没有关闭，请从 DSH 窗口菜单退出。', 'If the window did not close, quit DSH from its window menu.'],
-      'about.updateInstalled': ['更新已安装，请重启 DSH 生效。', 'Update installed. Restart DSH to finish.'],
-      'about.updateFailed': ['更新失败：{reason}', 'Update failed: {reason}'],
       'about.permissionsTitle': ['使用的权限与用途', 'Permissions and their purpose'],
       'about.permissionSlots': ['侧栏入口 / 主面板 / 浮层：提供管理界面与提示。', 'Sidebar entry / main panel / overlay: provides the UI and notices.'],
       'about.permissionPluginManager': ['插件管理 API：枚举、启停、重载、安装、卸载。', 'Plugin manager API: list, enable/disable, reload, install, uninstall.'],
       'about.permissionFs': ['本地文件：读写本插件状态、日志与导出目录。', 'Local files: this plugin’s state, logs and export directory.'],
-      'about.permissionNetwork': ['网络：访问 npm 源，检查与下载插件。', 'Network: access npm registries to check and download plugins.'],
-      'about.permissionClipboard': ['剪贴板：仅在点击「一键复制」时写入核验词。', 'Clipboard: writes the verification prompt only when you click copy.'],
+      'about.permissionNetwork': ['网络：访问 npm 源与 GitHub Releases，检查更新、检查与下载插件。', 'Network: access npm registries and GitHub Releases for update checks and plugin downloads.'],
+      'about.permissionClipboard': ['剪贴板：仅在点击「一键复制」时写入核验词或更新命令。', 'Clipboard: writes the verification prompt or update command only when you click copy.'],
       'about.permissionNoSystem': ['不修改系统文件，不读取其它插件的私有数据。', 'Does not modify system files or read other plugins’ private data.'],
       'about.limitLocalCode': [
-        '无法强制阻止用户修改本地代码，也无法阻止操作系统级篡改；只能在官方源提供完整性信息时报告异常，并在重大安全更新被标记为强制时禁用插件功能。',
-        'Local code changes and OS-level tampering cannot be forcibly prevented. This plugin can only report mismatches when the registry provides integrity data, and disable itself while a release is marked as a required security update.',
+        '无法强制阻止用户修改本地代码，也无法阻止操作系统级篡改；只能在官方源提供完整性信息时报告异常。',
+        'Local code changes and OS-level tampering cannot be forcibly prevented. This plugin can only report mismatches when the registry provides integrity data.',
       ],
       'about.statementTitle': ['更新与安全声明', 'Update and security statement'],
       'about.statementNoAuto': [
-        '本插件不会自动下载更新，不会偷偷修改任何系统文件。唯一的强制手段是：检测到重大安全漏洞时，强制弹窗并暂时禁用插件功能，直到更新。',
-        'This plugin never downloads updates automatically and never silently modifies system files. Its only enforcement is: when a critical security update is marked, it shows a blocking dialog and disables the plugin until you update.',
+        '检查更新只会读取 GitHub Releases 信息，不会自动下载或安装；更新命令由你复制到终端后执行。',
+        'Checking for updates only reads GitHub Releases metadata. It never downloads or installs automatically; you run the copied command in a terminal.',
       ],
       'about.statementTamper': [
-        '如果用户自行修改代码以绕过更新，插件会在完整性校验可用时检测到代码异常并报错；但本地代码修改无法被彻底阻止。',
-        'If local code is modified to bypass updates, the plugin reports an error when integrity verification is available; local modifications still cannot be fully prevented.',
+        '本地代码修改无法被彻底阻止；完整性校验可用时会报告异常。',
+        'Local code changes cannot be completely prevented; integrity checks report anomalies when source data is available.',
       ],
     };
 
@@ -625,7 +633,6 @@ window.__ModuleLoader__.load({
       updatesIgnore: (body) => request('/updates/ignore', body),
       updatesApply: (body) => request('/updates/apply', body),
       selfUpdateCheck: () => request('/self-update/check'),
-      selfUpdateApply: () => request('/self-update/apply', {}),
       backupExport: (body) => request('/backup/export', body),
       backupImport: (body) => request('/backup/import', body),
       backupVerify: (body) => request('/backup/verify', body),
@@ -825,11 +832,17 @@ window.__ModuleLoader__.load({
 .ph-import-empty{font-size:12px;color:var(--dsw-alias-label-secondary)}
 .ph-import-done{width:100%;justify-content:center}
 .ph-self-update-gate{position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--dsw-alias-bg-mask-3)}
-.ph-self-update-card{width:min(480px,100%);display:flex;flex-direction:column;align-items:center;gap:10px;padding:24px 24px 18px;border-radius:16px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-overlay);box-shadow:var(--dsw-elevation-prominent);text-align:center}
-.ph-self-update-icon{display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l2);color:var(--dsw-alias-brand-primary)}
+.ph-self-update-card{width:min(620px,100%);max-height:calc(100vh - 48px);overflow-y:auto;display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:22px 24px 18px;border-radius:16px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-overlay);box-shadow:var(--dsw-elevation-prominent);text-align:left}
+.ph-self-update-head{display:flex;align-items:center;gap:12px}
+.ph-self-update-icon{display:flex;align-items:center;justify-content:center;width:44px;height:44px;flex:0 0 auto;border-radius:50%;background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l2);color:var(--dsw-alias-brand-primary)}
 .ph-self-update-title{font-size:16px;font-weight:700;color:var(--dsw-alias-label-primary)}
+.ph-self-update-meta{font-size:12px;line-height:1.6;color:var(--dsw-alias-label-secondary)}
 .ph-self-update-body{margin:0;font-size:12px;line-height:1.7;color:var(--dsw-alias-label-secondary)}
-.ph-self-update-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%;margin-top:6px}
+.ph-self-update-steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:12px;line-height:1.65;color:var(--dsw-alias-label-secondary)}
+.ph-self-update-command{margin:0;padding:10px 12px;border-radius:10px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font:11.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre;overflow-x:auto;user-select:all}
+.ph-self-update-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;width:100%;margin-top:2px}
+.ph-self-update-link{font-size:12px;color:var(--dsw-alias-brand-primary);text-decoration:none;margin-right:auto}
+.ph-self-update-link:hover{text-decoration:underline}
 .ph-about-block{border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-1);overflow:hidden}
 .ph-about-block-head{display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;background:transparent;border:0;color:inherit;font:inherit;cursor:pointer;text-align:left}
 .ph-about-block-head:hover{background:var(--dsw-alias-bg-layer-2)}
@@ -1338,18 +1351,21 @@ window.__ModuleLoader__.load({
      */
     let snapshotCache = null;
 
-    // ── 自身更新（客户端偏好持久化；真正的下载只发生在用户点击后）─────────
+    // ── 自身更新（GitHub Releases 检查；安装命令由用户复制到终端执行）─────────
     const SELF_UPDATE_KEY = 'dsh-plugin-custodian/self-update';
+    const SELF_UPDATE_REMIND_MS = 24 * 60 * 60 * 1000;
     const SELF_UPDATE_INTERVALS = {
       weekly: 7 * 24 * 60 * 60 * 1000,
       monthly: 30 * 24 * 60 * 60 * 1000,
     };
     const selfUpdateStore = {
       info: null,
-      prompt: null,
-      forced: null,
+      dialog: null,
+      prefs: null,
       listeners: new Set(),
     };
+    let selfUpdateLaunchChecked = false;
+    let selfUpdatePending = null;
 
     function setSelfUpdate(patch) {
       Object.assign(selfUpdateStore, patch);
@@ -1396,6 +1412,67 @@ window.__ModuleLoader__.load({
       return Date.now() - (prefs.lastCheckAt || 0) >= (SELF_UPDATE_INTERVALS[prefs.frequency] ?? 0);
     }
 
+    function updateSelfUpdatePrefs(patch) {
+      const next = { ...readSelfUpdatePrefs(), ...patch };
+      saveSelfUpdatePrefs(next);
+      setSelfUpdate({ prefs: next });
+      return next;
+    }
+
+    function selfUpdateErrorText(t, info) {
+      if (info?.code === 'no-release') return t('about.noRelease');
+      if (info?.code === 'rate-limited') return t('about.rateLimited');
+      return info?.error || t('common.unknown');
+    }
+
+    /**
+     * 调用宿主检查 GitHub Releases。自动检查与手动检查共用，避免同时发两次请求；
+     * 检查失败不覆盖上一次已知的可用更新，只更新偏好里的检查时间。
+     */
+    async function runSelfUpdateCheck() {
+      if (selfUpdatePending) return selfUpdatePending;
+      selfUpdatePending = (async () => {
+        let info;
+        try {
+          info = await api.selfUpdateCheck();
+        } catch (error) {
+          updateSelfUpdatePrefs({ lastCheckAt: Date.now() });
+          throw error;
+        }
+        updateSelfUpdatePrefs({ lastCheckAt: info.checkedAt || Date.now() });
+        if (!info.error) setSelfUpdate({ info });
+        return info;
+      })().finally(() => {
+        selfUpdatePending = null;
+      });
+      return selfUpdatePending;
+    }
+
+    /** 有可用更新时在插件页面顶部显示一行入口，点击打开更新对话框。 */
+    function SelfUpdateBanner() {
+      const { t } = useHub();
+      const state = useSelfUpdateState();
+      const info = state.info;
+      const prefs = state.prefs ?? readSelfUpdatePrefs();
+      if (!info?.available || !info.latest) return null;
+      if (prefs.skippedVersion === info.latest) return null;
+      if (Date.now() < (prefs.remindAfter ?? 0)) return null;
+      return h(
+        Notice,
+        { tone: 'ok', icon: 'download' },
+        h(
+          'div',
+          { style: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' } },
+          h('span', null, t('about.updateBanner', { version: info.latest })),
+          h(
+            Button,
+            { size: 'sm', icon: 'download', onClick: () => setSelfUpdate({ dialog: info }) },
+            t('about.viewUpdate'),
+          ),
+        ),
+      );
+    }
+
 
     function HubRoot({ ctx, t }) {
       const [snapshot, setSnapshot] = useState(() => snapshotCache);
@@ -1403,38 +1480,6 @@ window.__ModuleLoader__.load({
       const [loading, setLoading] = useState(() => !snapshotCache);
       const [refreshing, setRefreshing] = useState(false);
       const jobs = useJobs(pushToast);
-
-      // 打开管理器时按频率检查自身更新；强制更新会进入全局遮挡层
-      useEffect(() => {
-        const prefs = readSelfUpdatePrefs();
-        if (!selfUpdateDue(prefs)) return undefined;
-        let alive = true;
-        api
-          .selfUpdateCheck()
-          .then((info) => {
-            if (!alive) return;
-            const next = { ...prefs, lastCheckAt: Date.now() };
-            saveSelfUpdatePrefs(next);
-            if (info.forced) {
-              setSelfUpdate({ forced: info, prompt: null, info });
-              return;
-            }
-            if (
-              info.available &&
-              !(info.source && /^(link|file):/i.test(info.source)) &&
-              info.latest !== next.skippedVersion &&
-              Date.now() >= (next.remindAfter ?? 0)
-            ) {
-              setSelfUpdate({ prompt: info, info });
-            }
-          })
-          .catch(() => {
-            /* 网络失败不打扰；手动检查会给出明确错误 */
-          });
-        return () => {
-          alive = false;
-        };
-      }, []);
 
       // 任何一次成功的快照（含乐观更新后的）都顺手写回缓存
       useEffect(() => {
@@ -1626,6 +1671,7 @@ window.__ModuleLoader__.load({
         // 有缓存时后台静默刷新失败，也要让用户知道数据可能是旧的
         !pending && error ? h(Notice, { tone: 'bad', icon: 'alert' }, error) : null,
         !pending && snapshot.reset?.active ? h(ResetBanner, { reset: snapshot.reset }) : null,
+        h(SelfUpdateBanner, null),
         detailPlugin
           ? null
           : h(
@@ -1664,110 +1710,99 @@ window.__ModuleLoader__.load({
     }
 
     /**
-     * 自身更新弹窗：普通更新可稍后/跳过；强制更新覆盖全部内容，只留更新/退出。
-     * 级别高于浮窗与胶囊，保证"哪怕打开管理器也不能用"。
+     * 自身更新对话框：展示新版本与复制命令。安装由用户在退出 DSH 后于终端执行，
+     * 这里不自动下载、不替换正在运行的插件。
      */
-    function SelfUpdateOverlay({ t }) {
+    function SelfUpdateDialog({ t, info: infoOverride }) {
       const state = useSelfUpdateState();
-      const [busy, setBusy] = useState(false);
-      const [error, setError] = useState(null);
-      const [exitHint, setExitHint] = useState(false);
-      const info = state.forced ?? state.prompt;
-      const forced = Boolean(state.forced);
+      const [copied, setCopied] = useState(false);
+      const info = infoOverride ?? state.dialog;
       useEffect(() => {
-        setError(null);
-        setExitHint(false);
-      }, [info?.latest, forced]);
+        setCopied(false);
+      }, [info?.latest]);
       if (!info) return null;
 
+      const close = () => setSelfUpdate({ dialog: null });
       const later = () => {
-        const prefs = readSelfUpdatePrefs();
-        saveSelfUpdatePrefs({ ...prefs, remindAfter: Date.now() + 24 * 60 * 60 * 1000 });
-        setSelfUpdate({ prompt: null });
+        updateSelfUpdatePrefs({ remindAfter: Date.now() + SELF_UPDATE_REMIND_MS });
+        close();
       };
       const skip = () => {
-        const prefs = readSelfUpdatePrefs();
-        saveSelfUpdatePrefs({ ...prefs, skippedVersion: info.latest });
-        setSelfUpdate({ prompt: null });
+        updateSelfUpdatePrefs({ skippedVersion: info.latest });
+        close();
       };
-      const apply = async () => {
-        if (busy) return;
-        setBusy(true);
-        setError(null);
-        try {
-          await api.selfUpdateApply();
-          setSelfUpdate({ prompt: null, forced: null });
-          pushToast(t('about.updateInstalled'), 'ok');
-          // 新代码/新静态资源需要重新加载页面才能生效；宿主侧仍可能要求重启 DSH
-          setTimeout(() => window.location.reload(), 900);
-        } catch (failure) {
-          setError(failure.message);
-          pushToast(t('about.updateFailed', { reason: failure.message }), 'bad');
-        } finally {
-          setBusy(false);
-        }
-      };
-      const exit = () => {
-        try {
-          window.close();
-        } catch {
-          /* 浏览器不允许关闭时下面会给出提示 */
-        }
-        setTimeout(() => setExitHint(true), 300);
+      const copy = async () => {
+        if (!info.installCommand) return;
+        const ok = await copyText(info.installCommand);
+        setCopied(ok);
+        pushToast(t(ok ? 'about.copied' : 'about.copyFailed'), ok ? 'ok' : 'bad');
       };
 
       return h(
         'div',
         {
           className: 'ph-self-update-gate',
-          role: 'alertdialog',
+          role: 'dialog',
           'aria-modal': 'true',
-          'aria-label': forced ? t('about.forcedTitle') : t('about.newVersionTitle'),
-          onClick: forced || busy ? undefined : later,
+          'aria-label': t('about.newVersionTitle', { version: info.latest }),
+          onClick: close,
         },
         h(
           'div',
           { className: 'ph-self-update-card', onClick: (event) => event.stopPropagation() },
           h(
             'div',
-            { className: 'ph-self-update-icon' },
-            h(Icon, { name: forced ? 'shieldAlert' : 'download', size: 28 }),
+            { className: 'ph-self-update-head' },
+            h('div', { className: 'ph-self-update-icon' }, h(Icon, { name: 'download', size: 24 })),
+            h(
+              'div',
+              null,
+              h('div', { className: 'ph-self-update-title' }, t('about.newVersionTitle', { version: info.latest })),
+              h(
+                'div',
+                { className: 'ph-self-update-meta' },
+                `${t('about.currentVersion', { v: info.current })} · ${t('about.latestVersion', { v: info.latest })}`,
+              ),
+            ),
           ),
-          h('div', { className: 'ph-self-update-title' }, forced ? t('about.forcedTitle') : t('about.newVersionTitle')),
-          forced ? h('p', { className: 'ph-self-update-body' }, t('about.forcedBody')) : null,
+          h('div', { className: 'ph-section-title' }, t('about.updateStepsTitle')),
           h(
-            'p',
-            { className: 'ph-self-update-body' },
-            `${t('about.currentVersion', { v: info.current })} · ${t('about.latestVersion', { v: info.latest })}`,
+            'ol',
+            { className: 'ph-self-update-steps' },
+            [1, 2, 3, 4].map((step) => h('li', { key: step }, t(`about.updateStep${step}`))),
           ),
-          forced ? h('p', { className: 'ph-self-update-body' }, t('about.statementNoAuto')) : null,
-          error ? h('p', { className: 'ph-self-update-body', style: { color: 'var(--dsw-alias-state-error-primary)' } }, error) : null,
-          exitHint ? h('p', { className: 'ph-self-update-body' }, t('about.exitHint')) : null,
+          info.installCommand
+            ? h(
+                Fragment,
+                null,
+                h('div', { className: 'ph-faint' }, t('about.commandLabel')),
+                h('pre', { className: 'ph-self-update-command', tabIndex: 0 }, info.installCommand),
+              )
+            : h(
+                Notice,
+                { tone: 'warn', icon: 'alert' },
+                t('about.noAsset', { name: info.assetName || `dsh-plugin-custodian-${info.latest}.tgz` }),
+              ),
           h(
             'div',
             { className: 'ph-self-update-actions' },
-            forced
-              ? [
-                  h(
-                    Button,
-                    { key: 'exit', variant: 'ghost', onClick: exit },
-                    t('about.exit'),
-                  ),
-                  h(
-                    Button,
-                    { key: 'update', variant: 'primary', disabled: busy, onClick: apply },
-                    busy ? t('about.updating') : t('about.updateNow'),
-                  ),
-                ]
-              : [
-                  h(Button, { key: 'later', variant: 'ghost', onClick: later }, t('about.remindLater')),
-                  h(Button, { key: 'skip', variant: 'ghost', onClick: skip }, t('about.skipVersion')),
-                  h(
-                    Button,
-                    { key: 'update', variant: 'primary', disabled: busy, onClick: apply },
-                    busy ? t('about.updating') : t('about.updateNow'),
-                  ),
-                ],
+            h(
+              'a',
+              {
+                href: info.releaseUrl,
+                target: '_blank',
+                rel: 'noreferrer',
+                className: 'ph-self-update-link',
+              },
+              t('about.openRelease'),
+            ),
+            h(Button, { variant: 'ghost', onClick: later }, t('about.remindLater')),
+            h(Button, { variant: 'ghost', onClick: skip }, t('about.skipVersion')),
+            h(
+              Button,
+              { variant: 'primary', icon: 'copy', disabled: !info.installCommand, onClick: copy },
+              copied ? t('about.copied') : t('about.copyCommand'),
+            ),
           ),
         ),
       );
@@ -1778,7 +1813,17 @@ window.__ModuleLoader__.load({
      * 必须 portal——它们是全屏层，留在应用根里会被其它面板盖住。
      */
     function OverlayHost({ t }) {
-      const node = h(Fragment, null, h(ToastLayer), h(SelfUpdateOverlay, { t }));
+      // 默认每次打开 DSH 检查一次；频率选择“关闭/每周/每月”时按偏好决定。
+      useEffect(() => {
+        if (selfUpdateLaunchChecked) return;
+        const prefs = readSelfUpdatePrefs();
+        if (!selfUpdateDue(prefs)) return;
+        selfUpdateLaunchChecked = true;
+        runSelfUpdateCheck().catch(() => {
+          /* 自动检查失败不打扰；关于页的手动检查会给出明确错误 */
+        });
+      }, []);
+      const node = h(Fragment, null, h(ToastLayer), h(SelfUpdateDialog, { t }));
       if (createPortal && typeof document !== 'undefined' && document.body) return createPortal(node, document.body);
       return node;
     }
@@ -5276,7 +5321,9 @@ ${list}
       const [busy, setBusy] = useState(false);
       const [checking, setChecking] = useState(false);
       const [showUpdateSettings, setShowUpdateSettings] = useState(true);
-      const [prefs, setPrefs] = useState(readSelfUpdatePrefs);
+      const selfState = useSelfUpdateState();
+      const prefs = selfState.prefs ?? readSelfUpdatePrefs();
+      const updateInfo = selfState.info;
 
       const exportLog = async () => {
         setBusy(true);
@@ -5300,25 +5347,14 @@ ${list}
         if (checking) return;
         setChecking(true);
         try {
-          const info = await api.selfUpdateCheck();
-          const next = { ...prefs, lastCheckAt: info.checkedAt || Date.now() };
-          saveSelfUpdatePrefs(next);
-          setPrefs(next);
-          if (info.forced) {
-            setSelfUpdate({ forced: info, prompt: null, info });
+          const info = await runSelfUpdateCheck();
+          if (info.error) {
+            const reason = selfUpdateErrorText(t, info);
+            toast(t('about.checkFailed', { reason }), 'bad');
             return;
           }
           if (info.available) {
-            if (info.source && /^(link|file):/i.test(info.source)) {
-              toast(t('about.selfDev'), 'bad');
-              return;
-            }
-            setSelfUpdate({ prompt: info, info });
-            return;
-          }
-          if (info.error) {
-            const reason = /404/.test(info.error) ? t('about.selfUnpublished') : info.error;
-            toast(t('about.checkFailed', { reason }), 'bad');
+            setSelfUpdate({ dialog: info });
             return;
           }
           toast(t('about.upToDate'), 'ok');
@@ -5330,9 +5366,7 @@ ${list}
       };
 
       const changeFrequency = (frequency) => {
-        const next = { ...prefs, frequency };
-        saveSelfUpdatePrefs(next);
-        setPrefs(next);
+        updateSelfUpdatePrefs({ frequency });
       };
 
       const row = (icon, label, value, href) =>
@@ -5385,6 +5419,26 @@ ${list}
             { className: 'ph-faint' },
             `${t('about.currentVersion', { v: snapshot.self.version })} · ${t('about.updateHint')}`,
           ),
+          updateInfo?.available
+            ? h(
+                Notice,
+                { tone: 'ok', icon: 'download' },
+                h(
+                  'div',
+                  { style: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' } },
+                  h('span', null, t('about.latestVersion', { v: updateInfo.latest })),
+                  h(
+                    Button,
+                    {
+                      size: 'sm',
+                      icon: 'download',
+                      onClick: () => setSelfUpdate({ dialog: updateInfo }),
+                    },
+                    t('about.viewUpdate'),
+                  ),
+                ),
+              )
+            : null,
           h(
             'div',
             { className: 'ph-actions' },
@@ -5576,6 +5630,8 @@ ${list}
         ImportGate,
         ImportListModal,
         ImportResult,
+        SelfUpdateDialog,
+        SelfUpdateBanner,
         promptItemsOf,
         nativeTargetOf,
         openNativeSection,

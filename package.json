@@ -1,8 +1,8 @@
 {
   "name": "dsh-plugin-custodian",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "DeepSeek Harness 插件管理器：分组归类、启停与重载、组件开关、插件备注、完整性校验、更新检查、备份导入与一键重置。",
-  "private": false,
+  "private": true,
   "repository": {
     "type": "git",
     "url": "git+https://github.com/StarryLumeH/dsh-plugin-custodian.git"
@@ -37,7 +37,7 @@
     "hash-wasm": "^4.11.0"
   },
   "scripts": {
-    "test": "node test/selftest.mjs && node test/client-smoke.mjs && node test/registry-test.mjs && node test/host-smoke.mjs && node test/import-verify-test.mjs && node test/update-transaction-test.mjs && node test/architecture.mjs && node test/check-imports.mjs && node test/check-package.mjs"
+    "test": "node test/selftest.mjs && node test/client-smoke.mjs && node test/registry-test.mjs && node test/host-smoke.mjs && node test/self-update-test.mjs && node test/import-verify-test.mjs && node test/update-transaction-test.mjs && node test/architecture.mjs && node test/check-imports.mjs && node test/check-package.mjs"
   },
   "keywords": [
     "dsh",
@@ -61,9 +61,6 @@
       "immediately": true,
       "inject": []
     }
-  },
-  "publishConfig": {
-    "access": "public"
   },
   "license": "SEE LICENSE IN LICENSE"
 }

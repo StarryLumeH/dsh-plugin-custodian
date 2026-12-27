@@ -35,6 +35,7 @@ const MODULES = {
   'install-result.js': 'domain',
   'integrity.js': 'domain',
   'updates.js': 'domain',
+  'release.js': 'domain',
   'update-transaction.js': 'domain',
   'backup.js': 'domain',
   'import-plan.js': 'domain',

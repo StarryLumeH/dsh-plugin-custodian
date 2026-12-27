@@ -476,6 +476,35 @@ const resultText = collectText(
 ).join('\n');
 assert.ok(resultText.includes('backup.failedNoState'), '结算页有失败项时必须说明"分组与备注未写入"');
 
+// 自身更新对话框：显示新版本、四个步骤、可复制命令与 Release 链接。
+const updateInfo = {
+  current: '0.1.1',
+  latest: '0.1.2',
+  available: true,
+  releaseUrl: 'https://github.com/StarryLumeH/dsh-plugin-custodian/releases/tag/v0.1.2',
+  assetName: 'dsh-plugin-custodian-0.1.2.tgz',
+  assetUrl:
+    'https://github.com/StarryLumeH/dsh-plugin-custodian/releases/download/v0.1.2/dsh-plugin-custodian-0.1.2.tgz',
+  installCommand:
+    "$ErrorActionPreference = 'Stop'\n$u = 'https://github.com/StarryLumeH/dsh-plugin-custodian/releases/download/v0.1.2/dsh-plugin-custodian-0.1.2.tgz'\n$f = Join-Path $env:TEMP 'dsh-plugin-custodian-0.1.2.tgz'\nInvoke-WebRequest -UseBasicParsing -Uri $u -OutFile $f\ndsh plugin --profile desktop add $f",
+};
+const updateDialogText = collectText(
+  internals.SelfUpdateDialog({ t: tStub, info: updateInfo }),
+).join('\n');
+assert.ok(updateDialogText.includes('about.newVersionTitle(0.1.2)'), '更新对话框必须显示新版本号');
+assert.ok(updateDialogText.includes('about.updateStep1'), '更新对话框必须包含更新步骤');
+assert.ok(updateDialogText.includes('about.updateStep4'), '更新对话框必须提醒重新打开 DSH');
+assert.ok(updateDialogText.includes('dsh plugin --profile desktop add $f'), '必须展示可复制安装命令');
+assert.ok(updateDialogText.includes('about.copyCommand'), '必须提供复制命令按钮');
+assert.ok(updateDialogText.includes('about.openRelease'), '必须提供 Release 页面入口');
+const noAssetDialogText = collectText(
+  internals.SelfUpdateDialog({
+    t: tStub,
+    info: { ...updateInfo, installCommand: null, assetUrl: null },
+  }),
+).join('\n');
+assert.ok(noAssetDialogText.includes('about.noAsset'), 'Release 缺少安装包时必须明确提示');
+
 console.log(
   `工厂装配 ok：${declared.size} 条文案，${keys.size} 个在用键，侧栏入口 id=${sidebarEntry.options.id}，` +
     `主面板 key=${mainPanel.options.key}，${EXPECTED.length} 个页签均已真实渲染（共进入 ${visited.size} 个组件），导入三阶段渲染 ok`,

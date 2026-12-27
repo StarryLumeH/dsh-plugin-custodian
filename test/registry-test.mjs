@@ -276,6 +276,77 @@ if (linked) {
 if (linked) rmSync(linkDir, { force: true });
 rmSync(outsideDir, { recursive: true, force: true });
 
+// ── 4. 用户插件与 DSH 内置 bundle 的归类 ─────────────────────────────────
+{
+  const bundles = [
+    {
+      name: 'dsh-pet',
+      version: '0.4.14',
+      description: '用户安装的插件',
+      enabled: true,
+      installed: true,
+      removable: true,
+      official: false,
+      availability: 'profile',
+      source: 'dsh-pet@0.4.14',
+      rows: [{ rowId: 'dsh-pet', moduleName: 'dsh-pet', entryId: 'include:dsh-pet' }],
+      overrides: [],
+    },
+    {
+      name: '@deepseek-ai/dsh-desktop-host',
+      version: '0.4.0-rc.1',
+      description: 'Private Node-mode host process for the Electron desktop application',
+      enabled: true,
+      installed: false,
+      removable: true,
+      official: false,
+      availability: 'profile',
+      rows: [{ rowId: 'remote-config', moduleName: '@deepseek-ai/dsh-remote-config', entryId: 'include:remote-config' }],
+      overrides: [],
+    },
+    {
+      name: '@deepseek-ai/dsh-base',
+      version: '0.4.0-rc.1',
+      enabled: true,
+      installed: false,
+      removable: false,
+      official: false,
+      availability: 'installation',
+      rows: [],
+      overrides: [],
+    },
+  ];
+  const entries = [
+    { entryId: 'include:dsh-pet', enabled: true, fiberPhase: 'active' },
+    { entryId: 'include:remote-config', enabled: true, fiberPhase: 'active' },
+  ];
+  const fakeCtx = {
+    get: (name) =>
+      name === 'pluginManager'
+        ? {
+            listBundles: async () => bundles,
+            listPlugins: async () => entries,
+          }
+        : undefined,
+  };
+  const classification = createRegistry({ ctx: fakeCtx, logger: { info() {}, warn() {} } });
+  const inv = await classification.inventory();
+  assert.deepEqual(
+    inv.plugins.map((item) => item.name),
+    ['dsh-pet'],
+    '只有真正安装进 profile 的 bundle 才属于用户插件',
+  );
+  assert.ok(
+    inv.plugins.some((item) => item.name === '@deepseek-ai/dsh-desktop-host') === false,
+    '桌面宿主不能被当成用户插件列出或启停',
+  );
+  const desktopHost = inv.builtin.find((item) => item.name === '@deepseek-ai/dsh-desktop-host');
+  assert.ok(desktopHost, '桌面宿主应归到内置插件区');
+  assert.equal(desktopHost.removable, false);
+  assert.ok(inv.builtin.some((item) => item.name === '@deepseek-ai/dsh-base'));
+  console.log('  ok  桌面宿主等内置 bundle 归为只读内置项');
+}
+
 rmSync(uninstallProfile, { recursive: true, force: true });
 delete process.env.DSH_PROFILE_DIR;
 
