@@ -66,6 +66,27 @@ assert.equal(
   null,
   '异常 profile 名不能被拼进命令',
 );
+// 检测到新版本时，安装命令里的版本号必须同步替换为新版本。
+const nextVersion = '0.1.4';
+const nextAssetName = `dsh-plugin-custodian-${nextVersion}.tgz`;
+const nextAssetUrl = `https://github.com/StarryLumeH/dsh-plugin-custodian/releases/download/v${nextVersion}/${nextAssetName}`;
+const nextRelease = evaluateRelease(
+  {
+    ...RELEASE,
+    tag_name: `v${nextVersion}`,
+    assets: [{ name: nextAssetName, browser_download_url: nextAssetUrl }],
+  },
+  '0.1.3',
+);
+assert.equal(nextRelease.available, true);
+assert.equal(nextRelease.latest, '0.1.4');
+const nextCommand = buildInstallCommand({
+  assetUrl: nextRelease.assetUrl,
+  assetName: nextRelease.assetName,
+  profileName: 'desktop',
+});
+assert.equal(nextCommand, `dsh plugin --profile desktop add '${nextAssetUrl}'`);
+assert.ok(nextCommand.includes('/v0.1.4/') && nextCommand.includes('dsh-plugin-custodian-0.1.4.tgz'));
 
 function response(status, body = {}, headers = {}) {
   return {
