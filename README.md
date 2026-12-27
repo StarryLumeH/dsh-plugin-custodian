@@ -9,7 +9,7 @@
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 [![npm](https://img.shields.io/npm/v/dsh-plugin-custodian?color=cb2827)](https://www.npmjs.com/package/dsh-plugin-custodian)
 [![Node](https://img.shields.io/badge/node-%E2%89%A522.12-229922)](package.json)
-[![DSH](https://img.shields.io/badge/DSH-0.3.x-4f46e5)](https://github.com/deepseek-ai/deepseek-harness)
+[![DSH](https://img.shields.io/badge/DSH-0.3.x%20%7C%200.4.x-4f46e5)](https://github.com/deepseek-ai/deepseek-harness)
 ![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)
 
 </div>
@@ -81,7 +81,7 @@ dsh plugin --profile desktop add dsh-plugin-custodian
 
 | 项 | 要求 |
 |---|---|
-| DeepSeek Harness | `^0.3.0-rc.4`（只支持 0.3.x），在 0.3.0-rc.4 上验证 |
+| DeepSeek Harness | `^0.3.0-rc.4 \|\| ^0.4.0-rc.1`（支持 0.3.x 与 0.4.x），在 0.4.0-rc.1 上验证 |
 | 运行环境 | 桌面版，需要 Web 设置界面；headless / TUI 不会加载 |
 | Node.js | 跟随 DSH 运行时，不用单独装 |
 
@@ -161,7 +161,7 @@ HMR 模式下 `installBundle` 拒绝覆盖已存在的 bundle（`already-install
 - **自身更新**：只在 npm 上出现更高版本时提示；刚发布或本地 `link:` 安装的版本不会提示自己
 - **pnpm 11**：带 `prepare` 的插件可能出现 `pendingBuilds`，需要去原生插件页批准构建脚本，本插件目前只做提示
 - **别两边同时更新**：原生插件页也能更新第三方插件，与本插件的更新功能重叠
-- **平台**：只在 Windows + DSH 0.3.0-rc.4 上实测过，macOS / Linux 未验证
+- **平台**：只在 Windows + DSH 0.4.0-rc.1 上实测过，macOS / Linux 未验证
 - **导入需要联网**：导入前会拿名单去源上核验；源不可达时会提示换源，离线环境无法完成导入
 - **备份范围**：不含插件自己的用户配置文件，那是各插件自己的事
 

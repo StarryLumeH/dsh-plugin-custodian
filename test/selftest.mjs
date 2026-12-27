@@ -85,6 +85,13 @@ check('satisfiesRange', () => {
   assert.equal(satisfiesRange('0.3.0', '~0.2.0'), false);
   assert.equal(satisfiesRange('1.2.3', '*'), true);
   assert.equal(satisfiesRange('1.2.3', '不是范围'), undefined);
+  // 当前发布支持的 DSH 范围：0.3.x 与 0.4.x（含 0.4.0-rc.1）
+  const dshRange = '^0.3.0-rc.4 || ^0.4.0-rc.1';
+  assert.equal(satisfiesRange('0.3.0-rc.4', dshRange), true);
+  assert.equal(satisfiesRange('0.3.0', dshRange), true);
+  assert.equal(satisfiesRange('0.4.0-rc.1', dshRange), true);
+  assert.equal(satisfiesRange('0.4.0', dshRange), true);
+  assert.equal(satisfiesRange('0.5.0', dshRange), false);
 });
 check('majorOf', () => {
   assert.equal(majorOf('1.4.0'), 1);
