@@ -832,8 +832,10 @@ window.__ModuleLoader__.load({
 .ph-import-empty{font-size:12px;color:var(--dsw-alias-label-secondary)}
 .ph-import-done{width:100%;justify-content:center}
 .ph-self-update-gate{position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--dsw-alias-bg-mask-3)}
-.ph-self-update-card{width:min(620px,100%);max-height:calc(100vh - 48px);overflow-y:auto;display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:22px 24px 18px;border-radius:16px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-overlay);box-shadow:var(--dsw-elevation-prominent);text-align:left}
-.ph-self-update-head{display:flex;align-items:center;gap:12px}
+.ph-self-update-card{position:relative;width:min(620px,100%);max-height:calc(100vh - 48px);overflow-y:auto;display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:22px 24px 18px;border-radius:16px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-overlay);box-shadow:var(--dsw-elevation-prominent);text-align:left}
+.ph-self-update-head{display:flex;align-items:center;gap:12px;padding-right:34px}
+.ph-self-update-close{position:absolute;top:12px;right:12px;display:flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer}
+.ph-self-update-close:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
 .ph-self-update-icon{display:flex;align-items:center;justify-content:center;width:44px;height:44px;flex:0 0 auto;border-radius:50%;background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l2);color:var(--dsw-alias-brand-primary)}
 .ph-self-update-title{font-size:16px;font-weight:700;color:var(--dsw-alias-label-primary)}
 .ph-self-update-meta{font-size:12px;line-height:1.6;color:var(--dsw-alias-label-secondary)}
@@ -1715,11 +1717,7 @@ window.__ModuleLoader__.load({
      */
     function SelfUpdateDialog({ t, info: infoOverride }) {
       const state = useSelfUpdateState();
-      const [copied, setCopied] = useState(false);
       const info = infoOverride ?? state.dialog;
-      useEffect(() => {
-        setCopied(false);
-      }, [info?.latest]);
       if (!info) return null;
 
       const close = () => setSelfUpdate({ dialog: null });
@@ -1734,8 +1732,8 @@ window.__ModuleLoader__.load({
       const copy = async () => {
         if (!info.installCommand) return;
         const ok = await copyText(info.installCommand);
-        setCopied(ok);
         pushToast(t(ok ? 'about.copied' : 'about.copyFailed'), ok ? 'ok' : 'bad');
+        if (ok) close();
       };
 
       return h(
@@ -1750,6 +1748,17 @@ window.__ModuleLoader__.load({
         h(
           'div',
           { className: 'ph-self-update-card', onClick: (event) => event.stopPropagation() },
+          h(
+            'button',
+            {
+              type: 'button',
+              className: 'ph-self-update-close',
+              'aria-label': t('common.close'),
+              title: t('common.close'),
+              onClick: close,
+            },
+            h(Icon, { name: 'x', size: 16 }),
+          ),
           h(
             'div',
             { className: 'ph-self-update-head' },
@@ -1801,7 +1810,7 @@ window.__ModuleLoader__.load({
             h(
               Button,
               { variant: 'primary', icon: 'copy', disabled: !info.installCommand, onClick: copy },
-              copied ? t('about.copied') : t('about.copyCommand'),
+              t('about.copyCommand'),
             ),
           ),
         ),
@@ -5632,6 +5641,7 @@ ${list}
         ImportResult,
         SelfUpdateDialog,
         SelfUpdateBanner,
+        selfUpdateStore,
         promptItemsOf,
         nativeTargetOf,
         openNativeSection,
