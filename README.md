@@ -76,12 +76,13 @@ DSH 自带的插件页能做三件事：装、删、更新。装到二三十个�
 
 ### 从 GitHub Release 安装（推荐）
 
-打开 [Releases](https://github.com/StarryLumeH/dsh-plugin-custodian/releases)，下载最新的
-`dsh-plugin-custodian-<version>.tgz`，然后在 PowerShell 执行：
+直接让 DSH 从 GitHub Release 下载并安装，不会在本地留下安装包：
 
 ```powershell
-dsh plugin --profile desktop add .\dsh-plugin-custodian-<version>.tgz
+dsh plugin --profile desktop add "https://github.com/StarryLumeH/dsh-plugin-custodian/releases/download/v<version>/dsh-plugin-custodian-<version>.tgz"
 ```
+
+也可以从 [Releases](https://github.com/StarryLumeH/dsh-plugin-custodian/releases) 手动下载 `.tgz` 后执行 `dsh plugin --profile desktop add .\dsh-plugin-custodian-<version>.tgz`。注意：本地 `.tgz` 安装会把该文件的本地路径写进 profile 依赖，**安装后不要删除这个 `.tgz`**，否则以后的 `dsh plugin install` 修复/重装会找不到它；想保持电脑干净，请用上面的在线地址或下面的 Git 方式。
 
 ### 从 Git 安装
 
@@ -175,12 +176,12 @@ HMR 模式下 `installBundle` 拒绝覆盖已存在的 bundle（`already-install
 插件管理器自身改为检查 **GitHub Releases 最新正式版**，不再依赖 npm 发布：
 
 - 每次打开 DSH 自动检查一次（可在「关于 → 自身更新设置」改成每周 / 每月 / 关闭）；也可以点「检查更新」手动刷新
-- 读取 `GET https://api.github.com/repos/StarryLumeH/dsh-plugin-custodian/releases/latest`，取 `tag_name`（约定 `v0.1.2` 格式），与本地 `package.json` 的 `version` 做 semver 比较；只接受正式版
+- 读取 `GET https://api.github.com/repos/StarryLumeH/dsh-plugin-custodian/releases/latest`，取 `tag_name`（约定 `v0.1.3` 这种格式），与本地 `package.json` 的 `version` 做 semver 比较；只接受正式版
 - 发现更高版本时，在插件页面顶部和「关于」页显示「发现新版本 vX.Y.Z」；点击后打开更新对话框
-- 对话框提供可复制的 PowerShell 命令：用户完全退出 DSH 后，在终端执行该命令，从 GitHub Release 下载 `dsh-plugin-custodian-<version>.tgz`，再交给 `dsh plugin --profile <当前 profile> add` 安装
+- 对话框提供可复制的 PowerShell 命令：用户完全退出 DSH 后，在终端执行该命令，让 `dsh plugin` 直接从 GitHub Release 的 HTTPS 地址下载并安装到当前 profile，不在本地留下安装包文件
 - **不会自动下载、自动安装或替换任何文件**；检查本身只读 GitHub API 元数据
 
-发布新版本时需要：在 GitHub Releases 创建 tag（如 `v0.1.2`），并上传 `npm pack` 生成的 `dsh-plugin-custodian-0.1.2.tgz`。没有正式版时检查会明确提示；Release 缺少对应 `.tgz` 时对话框会提示去 Release 页面手动下载。
+发布新版本时需要：在 GitHub Releases 创建 tag（如 `v0.1.3`），并上传 `npm pack` 生成的 `dsh-plugin-custodian-0.1.3.tgz`。没有正式版时检查会明确提示；Release 缺少对应 `.tgz` 时对话框会提示去 Release 页面手动下载。
 
 ## 已知限制
 

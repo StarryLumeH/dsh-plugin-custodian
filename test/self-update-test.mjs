@@ -54,10 +54,9 @@ assert.equal(
 );
 
 const command = buildInstallCommand({ assetUrl: ASSET_URL, assetName: ASSET_NAME, profileName: 'desktop' });
-assert.ok(command.includes("$ErrorActionPreference = 'Stop'"));
-assert.ok(command.includes(ASSET_URL));
-assert.ok(command.includes(ASSET_NAME));
-assert.ok(command.includes('dsh plugin --profile desktop add $f'));
+assert.equal(command, `dsh plugin --profile desktop add '${ASSET_URL}'`);
+assert.ok(!command.includes('Invoke-WebRequest'), '安装命令不能下载到本地临时文件');
+assert.ok(!command.includes('$env:TEMP'), '安装命令不能依赖临时目录');
 assert.equal(
   buildInstallCommand({ assetUrl: 'https://evil.example/x.tgz', assetName: ASSET_NAME, profileName: 'desktop' }),
   null,
@@ -140,7 +139,7 @@ try {
   assert.equal(info.available, true);
   assert.equal(info.source, 'github-releases');
   assert.equal(info.profileName, 'desktop');
-  assert.ok(info.installCommand.includes('--profile desktop add $f'));
+  assert.ok(info.installCommand.includes(`--profile desktop add '${ASSET_URL}'`));
   assert.equal(typeof info.checkedAt, 'number');
 
   globalThis.fetch = fakeFetch(() => response(200, { ...RELEASE, tag_name: 'v0.1.1' }));

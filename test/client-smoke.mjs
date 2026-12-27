@@ -486,7 +486,7 @@ const updateInfo = {
   assetUrl:
     'https://github.com/StarryLumeH/dsh-plugin-custodian/releases/download/v0.1.2/dsh-plugin-custodian-0.1.2.tgz',
   installCommand:
-    "$ErrorActionPreference = 'Stop'\n$u = 'https://github.com/StarryLumeH/dsh-plugin-custodian/releases/download/v0.1.2/dsh-plugin-custodian-0.1.2.tgz'\n$f = Join-Path $env:TEMP 'dsh-plugin-custodian-0.1.2.tgz'\nInvoke-WebRequest -UseBasicParsing -Uri $u -OutFile $f\ndsh plugin --profile desktop add $f",
+    "dsh plugin --profile desktop add 'https://github.com/StarryLumeH/dsh-plugin-custodian/releases/download/v0.1.2/dsh-plugin-custodian-0.1.2.tgz'",
 };
 const updateDialogText = collectText(
   internals.SelfUpdateDialog({ t: tStub, info: updateInfo }),
@@ -494,7 +494,10 @@ const updateDialogText = collectText(
 assert.ok(updateDialogText.includes('about.newVersionTitle(0.1.2)'), '更新对话框必须显示新版本号');
 assert.ok(updateDialogText.includes('about.updateStep1'), '更新对话框必须包含更新步骤');
 assert.ok(updateDialogText.includes('about.updateStep4'), '更新对话框必须提醒重新打开 DSH');
-assert.ok(updateDialogText.includes('dsh plugin --profile desktop add $f'), '必须展示可复制安装命令');
+assert.ok(
+  updateDialogText.includes('dsh plugin --profile desktop add \'https://github.com/StarryLumeH/dsh-plugin-custodian/releases/download/v0.1.2/dsh-plugin-custodian-0.1.2.tgz\''),
+  '必须展示可复制的在线安装命令',
+);
 assert.ok(updateDialogText.includes('about.copyCommand'), '必须提供复制命令按钮');
 assert.ok(updateDialogText.includes('about.openRelease'), '必须提供 Release 页面入口');
 const noAssetDialogText = collectText(
