@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-custodian",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "DeepSeek Harness 插件管理器：分组归类、启停与重载、组件开关、插件备注、完整性校验、更新检查、备份导入与一键重置。",
   "private": true,
   "repository": {
@@ -37,7 +37,7 @@
     "hash-wasm": "^4.11.0"
   },
   "scripts": {
-    "test": "node test/selftest.mjs && node test/client-smoke.mjs && node test/registry-test.mjs && node test/host-smoke.mjs && node test/self-update-test.mjs && node test/source-probe-test.mjs && node test/import-verify-test.mjs && node test/update-transaction-test.mjs && node test/architecture.mjs && node test/check-imports.mjs && node test/check-package.mjs"
+    "test": "node test/selftest.mjs && node test/client-smoke.mjs && node test/registry-test.mjs && node test/host-smoke.mjs && node test/self-update-test.mjs && node test/source-probe-test.mjs && node test/source-check-test.mjs && node test/import-verify-test.mjs && node test/update-transaction-test.mjs && node test/architecture.mjs && node test/check-imports.mjs && node test/check-package.mjs"
   },
   "keywords": [
     "dsh",

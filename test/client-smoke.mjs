@@ -572,6 +572,11 @@ try {
 // 自定义插件更新源详情页：初始状态、通道名称、列表排除自己。
 assert.equal(internals.otherSource('https://registry.npmmirror.com'), 'https://registry.npmjs.org');
 assert.equal(internals.otherSource('https://registry.npmjs.org'), 'https://registry.npmmirror.com');
+assert.equal(
+  internals.formatSavedDate(new Date(2026, 11, 28, 12, 0, 0).getTime()),
+  '2026年12月28日',
+  '保存时间必须格式化成年月日',
+);
 const sourceViewText = collectText(
   internals.SourceCheckView({ t: tStub, snapshot, api: apiStub, onBack: () => {} }),
 ).join('\n');

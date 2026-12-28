@@ -60,6 +60,13 @@ window.__ModuleLoader__.load({
       return option ? `${t(option.label)}（${option.host}）` : url || '—';
     }
 
+    function formatSavedDate(value) {
+      const date = new Date(value);
+      if (!Number.isFinite(date.getTime())) return '—';
+      const pad = (number) => String(number).padStart(2, '0');
+      return `${date.getFullYear()}年${pad(date.getMonth() + 1)}月${pad(date.getDate())}日`;
+    }
+
     // ══════════════════════════════════════════════════════════════════════
     // 分区 A · 文案（一份表，两个语言；注册进 Client locale）
     // ══════════════════════════════════════════════════════════════════════
@@ -325,6 +332,22 @@ window.__ModuleLoader__.load({
       'sourceCheck.empty': ['列表中没有插件', 'No plugins in the list'],
       'sourceCheck.networkTitle': ['网络连接不通畅', 'Network connection issue'],
       'sourceCheck.networkBody': ['您的网络连接不通畅，请检查后再试。', 'Your network connection is not working well; please check and try again.'],
+      'sourceCheck.reading': ['正在读取已保存的检测结果…', 'Reading saved check results…'],
+      'sourceCheck.savedStatus': [
+        '当前已保存检测结果，保存时间：{date}。',
+        'Saved check results. Saved at: {date}.',
+      ],
+      'sourceCheck.clearSaved': ['清除保存状态', 'Clear saved results'],
+      'sourceCheck.redetect': ['重新检测', 'Re-detect'],
+      'sourceCheck.redetectTitle': ['重新检测插件源', 'Re-check plugin sources'],
+      'sourceCheck.redetectBody': ['您已保存过结果，是否要重新检测？', 'You have saved results. Re-check now?'],
+      'sourceCheck.savePrompt': ['检测完成，是否保存本次检测结果？', 'Check complete. Save these results?'],
+      'sourceCheck.save': ['保存检测结果', 'Save results'],
+      'sourceCheck.notSave': ['不保存', "Don't save"],
+      'sourceCheck.savedToast': ['已保存检测结果', 'Results saved'],
+      'sourceCheck.saveFailed': ['保存检测结果失败：{reason}', 'Failed to save results: {reason}'],
+      'sourceCheck.cleared': ['已清除保存的检测结果', 'Saved results cleared'],
+      'sourceCheck.pendingNotice': ['您目前还有以下插件未处理，请您处理。', 'The following plugins still need attention:'],
 
       'backup.listTitle': ['导出精简列表（.dshpm）', 'Export list (.dshpm)'],
       'backup.listBody': ['仅导出插件的名称和版本号。', 'Exports only plugin names and versions.'],
@@ -670,6 +693,9 @@ window.__ModuleLoader__.load({
       updatesIgnore: (body) => request('/updates/ignore', body),
       updatesApply: (body) => request('/updates/apply', body),
       sourceProbe: (body) => request('/source/probe', body),
+      sourceCheckGet: () => request('/source-check'),
+      sourceCheckSave: (body) => request('/source-check/save', body),
+      sourceCheckClear: () => request('/source-check/clear', {}),
       selfUpdateCheck: () => request('/self-update/check'),
       backupExport: (body) => request('/backup/export', body),
       backupImport: (body) => request('/backup/import', body),
@@ -3782,7 +3808,7 @@ window.__ModuleLoader__.load({
       };
 
       if (view === 'sourceCheck') {
-        return h(SourceCheckView, { t, snapshot, api, onBack: () => setView('channels') });
+        return h(SourceCheckView, { t, snapshot, api, toast, onBack: () => setView('channels') });
       }
 
       return h(
@@ -3858,7 +3884,7 @@ window.__ModuleLoader__.load({
      * 重置一次”的计时器。某个插件超时只会终止当前轮并弹出网络提示，不推进
      * idle → first → done 的轮次状态；已查到的插件会从列表移除，重试时不再检查。
      */
-    function SourceCheckView({ t, snapshot, api, onBack }) {
+    function SourceCheckView({ t, snapshot, api, toast, onBack }) {
       const selfName = snapshot.self?.name ?? 'dsh-plugin-custodian';
       const installed = useMemo(
         () =>
@@ -3877,6 +3903,12 @@ window.__ModuleLoader__.load({
       const [checking, setChecking] = useState(false);
       const [progress, setProgress] = useState(null);
       const [networkError, setNetworkError] = useState(false);
+      const [reading, setReading] = useState(false);
+      const [saved, setSaved] = useState(null);
+      const [restored, setRestored] = useState(false);
+      const [saveChoice, setSaveChoice] = useState(null);
+      const [saving, setSaving] = useState(false);
+      const [confirmRedetect, setConfirmRedetect] = useState(false);
       const runIdRef = useRef(0);
 
       useEffect(
@@ -3886,7 +3918,38 @@ window.__ModuleLoader__.load({
         [],
       );
 
-      const runRound = async (second) => {
+      useEffect(() => {
+        let cancelled = false;
+        let timer = null;
+        (async () => {
+          let result = null;
+          try {
+            result = await api.sourceCheckGet();
+          } catch {
+            result = null;
+          }
+          if (cancelled) return;
+          if (result?.hasSaved) {
+            setSaved({ checkedAt: result.checkedAt });
+            setReading(true);
+            timer = setTimeout(() => {
+              if (cancelled) return;
+              setRemaining(Array.isArray(result.remaining) ? result.remaining : []);
+              setDetected(Number.isFinite(result.officialCount) ? result.officialCount : 0);
+              setPhase('done');
+              setRestored(true);
+              setSaveChoice(null);
+              setReading(false);
+            }, 600);
+          }
+        })();
+        return () => {
+          cancelled = true;
+          if (timer) clearTimeout(timer);
+        };
+      }, [api]);
+
+      const runRound = async (second, startList = remaining) => {
         if (checking) return;
         const targetChannel = second ? alternateChannel : baseChannel;
         setActiveChannel(targetChannel);
@@ -3894,7 +3957,7 @@ window.__ModuleLoader__.load({
         runIdRef.current = runId;
         setChecking(true);
         setProgress(null);
-        const queue = remaining;
+        const queue = startList;
         let passed = 0;
         let timedOut = false;
         for (let index = 0; index < queue.length; index += 1) {
@@ -3926,12 +3989,90 @@ window.__ModuleLoader__.load({
           return;
         }
         setPhase(second ? 'done' : 'first');
+        if (second) {
+          setSaveChoice('prompt');
+          setRestored(false);
+        }
+      };
+
+      const saveResults = async () => {
+        if (saving) return;
+        setSaving(true);
+        try {
+          const remainingNames = new Set(remaining.map((item) => item.name));
+          const official = installed
+            .map((item) => item.name)
+            .filter((name) => !remainingNames.has(name));
+          const result = await api.sourceCheckSave({ official });
+          setSaved({ checkedAt: result.checkedAt });
+          setSaveChoice('saved');
+          setRestored(false);
+          toast?.(t('sourceCheck.savedToast'), 'ok');
+        } catch (error) {
+          toast?.(t('sourceCheck.saveFailed', { reason: error.message }), 'bad');
+        } finally {
+          setSaving(false);
+        }
+      };
+
+      const clearSaved = async () => {
+        try {
+          await api.sourceCheckClear();
+          setSaved(null);
+          setRestored(false);
+          setSaveChoice(null);
+          setRemaining(installed);
+          setDetected(0);
+          setPhase('idle');
+          setActiveChannel(baseChannel);
+          setProgress(null);
+          setNetworkError(false);
+          setChecking(false);
+          runIdRef.current += 1;
+          toast?.(t('sourceCheck.cleared'), 'ok');
+        } catch (error) {
+          toast?.(error.message, 'bad');
+        }
+      };
+
+      const startFreshDetection = () => {
+        setConfirmRedetect(false);
+        setRemaining(installed);
+        setDetected(0);
+        setPhase('idle');
+        setActiveChannel(baseChannel);
+        setSaveChoice(null);
+        setRestored(false);
+        setNetworkError(false);
+        runRound(false, installed);
+      };
+
+      const requestRedetect = () => {
+        if (saved?.checkedAt) setConfirmRedetect(true);
+        else startFreshDetection();
       };
 
       const statusText =
         phase === 'idle'
           ? t('sourceCheck.notChecked')
           : t('sourceCheck.result', { ok: detected, failed: remaining.length });
+      const savedVisible = Boolean(saved?.checkedAt) && (restored || saveChoice === 'saved');
+
+      if (reading) {
+        return h(
+          Fragment,
+          null,
+          h(
+            'div',
+            {
+              className: 'ph-card-block',
+              style: { flexDirection: 'column', alignItems: 'center', gap: 10, padding: '28px 16px' },
+            },
+            h(Spinner, { size: 20 }),
+            h('div', { className: 'ph-faint' }, t('sourceCheck.reading')),
+          ),
+        );
+      }
 
       return h(
         Fragment,
@@ -3964,6 +4105,34 @@ window.__ModuleLoader__.load({
             t('sourceCheck.currentChannel', { channel: channelLabel(t, activeChannel) }),
           ),
           h('div', { className: phase === 'idle' ? 'ph-faint' : 'ph-section-title' }, statusText),
+          savedVisible
+            ? h(
+                Notice,
+                { tone: 'ok', icon: 'check' },
+                h(
+                  'div',
+                  { style: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' } },
+                  h(
+                    'span',
+                    null,
+                    t('sourceCheck.savedStatus', { date: formatSavedDate(saved.checkedAt) }),
+                  ),
+                  h(
+                    Button,
+                    { size: 'sm', variant: 'ghost', onClick: clearSaved },
+                    t('sourceCheck.clearSaved'),
+                  ),
+                  h(
+                    Button,
+                    { size: 'sm', icon: 'refresh', onClick: requestRedetect },
+                    t('sourceCheck.redetect'),
+                  ),
+                ),
+              )
+            : null,
+          restored && remaining.length
+            ? h(Notice, { icon: 'info' }, t('sourceCheck.pendingNotice'))
+            : null,
           checking && progress
             ? h(
                 'div',
@@ -3976,7 +4145,18 @@ window.__ModuleLoader__.load({
               )
             : null,
           phase === 'done'
-            ? h('div', { className: 'ph-chip ph-chip--ok', style: { alignSelf: 'flex-start' } }, t('sourceCheck.done'))
+            ? h(
+                'div',
+                { style: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' } },
+                h('div', { className: 'ph-chip ph-chip--ok' }, t('sourceCheck.done')),
+                !savedVisible
+                  ? h(
+                      Button,
+                      { variant: 'ghost', size: 'sm', icon: 'refresh', onClick: requestRedetect },
+                      t('sourceCheck.redetect'),
+                    )
+                  : null,
+              )
             : h(
                 'div',
                 { className: 'ph-actions' },
@@ -3995,6 +4175,30 @@ window.__ModuleLoader__.load({
               ),
           phase === 'first'
             ? h(Notice, { icon: 'info' }, t('sourceCheck.secondHint'))
+            : null,
+          phase === 'done' && saveChoice === 'prompt'
+            ? h(
+                'div',
+                {
+                  className: 'ph-card-block',
+                  style: { flexDirection: 'column', alignItems: 'stretch' },
+                },
+                h('div', { className: 'ph-section-title' }, t('sourceCheck.savePrompt')),
+                h(
+                  'div',
+                  { className: 'ph-actions' },
+                  h(
+                    Button,
+                    { variant: 'primary', icon: 'check', disabled: saving, onClick: saveResults },
+                    t('sourceCheck.save'),
+                  ),
+                  h(
+                    Button,
+                    { variant: 'ghost', disabled: saving, onClick: () => setSaveChoice('declined') },
+                    t('sourceCheck.notSave'),
+                  ),
+                ),
+              )
             : null,
         ),
         h(
@@ -4035,6 +4239,30 @@ window.__ModuleLoader__.load({
             footer: h(Button, { onClick: () => setNetworkError(false) }, t('common.close')),
           },
           h('p', { style: { margin: 0, lineHeight: 1.7 } }, t('sourceCheck.networkBody')),
+        ),
+        h(
+          Modal,
+          {
+            open: confirmRedetect,
+            title: t('sourceCheck.redetectTitle'),
+            icon: 'refresh',
+            onClose: () => setConfirmRedetect(false),
+            footer: h(
+              Fragment,
+              null,
+              h(
+                Button,
+                { variant: 'ghost', onClick: () => setConfirmRedetect(false) },
+                t('common.cancel'),
+              ),
+              h(
+                Button,
+                { icon: 'refresh', onClick: startFreshDetection },
+                t('sourceCheck.redetect'),
+              ),
+            ),
+          },
+          h('p', { style: { margin: 0, lineHeight: 1.7 } }, t('sourceCheck.redetectBody')),
         ),
       );
     }
@@ -5897,6 +6125,7 @@ ${list}
         selfUpdateStore,
         SourceCheckView,
         otherSource,
+        formatSavedDate,
         promptItemsOf,
         nativeTargetOf,
         openNativeSection,
