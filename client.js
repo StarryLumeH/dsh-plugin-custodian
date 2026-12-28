@@ -67,6 +67,22 @@ window.__ModuleLoader__.load({
       return `${date.getFullYear()}年${pad(date.getMonth() + 1)}月${pad(date.getDate())}日`;
     }
 
+    /** 按首页分组把插件归类；每次使用当前 snapshot，保证与首页分组同步。 */
+    function groupPluginsByHomepage(snapshot, plugins) {
+      const groups = [...(snapshot.groups ?? [])].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+      const byId = new Map(groups.map((group) => [group.id, group]));
+      const fallback = byId.get(snapshot.defaultGroupId) ?? groups[0];
+      const buckets = new Map();
+      for (const plugin of plugins) {
+        const wanted = snapshot.assign?.[plugin.name];
+        const group = byId.get(wanted) ?? fallback;
+        if (!group) continue;
+        if (!buckets.has(group.id)) buckets.set(group.id, { group, plugins: [] });
+        buckets.get(group.id).plugins.push(plugin);
+      }
+      return groups.filter((group) => buckets.has(group.id)).map((group) => buckets.get(group.id));
+    }
+
     // ══════════════════════════════════════════════════════════════════════
     // 分区 A · 文案（一份表，两个语言；注册进 Client locale）
     // ══════════════════════════════════════════════════════════════════════
@@ -348,6 +364,41 @@ window.__ModuleLoader__.load({
       'sourceCheck.saveFailed': ['保存检测结果失败：{reason}', 'Failed to save results: {reason}'],
       'sourceCheck.cleared': ['已清除保存的检测结果', 'Saved results cleared'],
       'sourceCheck.pendingNotice': ['您目前还有以下插件未处理，请您处理。', 'The following plugins still need attention:'],
+      'sourceCheck.customListButton': ['已自定义源的插件列表', 'Custom-source plugin list'],
+      'sourceCheck.ignoredListButton': ['已忽略自定义的插件列表', 'Ignored custom-source plugin list'],
+      'sourceCheck.changeCustomSource': ['更改自定义源', 'Change custom source'],
+      'sourceCheck.deleteCustomSource': ['删除自定义源并从列表移除', 'Delete custom source and remove from list'],
+      'sourceCheck.addCustomSource': ['添加自定义源', 'Add custom source'],
+      'sourceCheck.ignorePlugin': ['忽略这个插件', 'Ignore this plugin'],
+      'sourceCheck.removeFromIgnored': ['从这个列表移除', 'Remove from this list'],
+      'sourceCheck.addSourceTitle': ['添加自定义源', 'Add custom source'],
+      'sourceCheck.changeSourceTitle': ['更改自定义源', 'Change custom source'],
+      'sourceCheck.sourceUrlLabel': ['自定义更新源地址', 'Custom update source URL'],
+      'sourceCheck.sourceUrlPlaceholder': ['https://registry.example.com', 'https://registry.example.com'],
+      'sourceCheck.sourceUrlHint': [
+        '请输入 npm 兼容的 registry 地址。该插件的更新检查与完整性检测都会使用它。',
+        'Enter an npm-compatible registry URL. Update checks and integrity checks for this plugin will use it.',
+      ],
+      'sourceCheck.sourceUrlInvalid': [
+        '请输入合法的 http/https 地址（不要带账号、查询参数或锚点）',
+        'Enter a valid http/https URL without credentials, query strings or fragments.',
+      ],
+      'sourceCheck.configSaved': ['已更新自定义源配置', 'Custom source settings updated'],
+      'sourceCheck.configFailed': ['操作失败：{reason}', 'Operation failed: {reason}'],
+      'sourceCheck.emptyCustomList': ['还没有已自定义源的插件', 'No plugins have a custom source'],
+      'sourceCheck.emptyIgnoredList': ['还没有已忽略自定义的插件', 'No ignored custom-source plugins'],
+      'integrity.customSummary': [
+        '{custom}款已按照自定义源进行检测，{ignored}款忽略自定义的不会检测。',
+        '{custom} will be checked against custom sources; {ignored} ignored plugins will not be checked.',
+      ],
+      'integrity.ignoredSelected': [
+        '您选择的插件已被您在自定义检测选项中，忽略自定义源，请前往：源与通道→自定义插件更新源→已忽略自定义的插件列表，进行更改',
+        'The selected plugins are ignored in the custom detection options. Go to Sources → Custom plugin update source → Ignored custom-source plugin list to change this.',
+      ],
+      'updates.customIgnoredNotice': [
+        '您在 源与通道→自定义插件更新源→已忽略自定义的插件列表 中有数据，在该表中的插件不会被检查更新，如若需要，请自行前往修改。',
+        'Some plugins are in Sources → Custom plugin update source → Ignored custom-source plugin list; they are not checked for updates. Change this there if needed.',
+      ],
 
       'backup.listTitle': ['导出精简列表（.dshpm）', 'Export list (.dshpm)'],
       'backup.listBody': ['仅导出插件的名称和版本号。', 'Exports only plugin names and versions.'],
@@ -610,6 +661,7 @@ window.__ModuleLoader__.load({
       info: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01',
       grip: 'M4 6h16M4 12h16M4 18h16',
       globe: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z',
+      ban: 'M4.9 4.9 19.1 19.1M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z',
     };
 
     function Icon({ name, size = 14, className, style }) {
@@ -696,6 +748,7 @@ window.__ModuleLoader__.load({
       sourceCheckGet: () => request('/source-check'),
       sourceCheckSave: (body) => request('/source-check/save', body),
       sourceCheckClear: () => request('/source-check/clear', {}),
+      customSourceAction: (body) => request('/custom-sources/action', body),
       selfUpdateCheck: () => request('/self-update/check'),
       backupExport: (body) => request('/backup/export', body),
       backupImport: (body) => request('/backup/import', body),
@@ -3339,6 +3392,12 @@ window.__ModuleLoader__.load({
     function IntegrityTab() {
       const { t, snapshot, reload, toast, jobs, api } = useHub();
       const plugins = snapshot.plugins;
+      const ignoredCustomSet = new Set(snapshot.ignoredCustomSources ?? []);
+      const customSources = snapshot.customSources ?? {};
+      const customSourceCount = plugins.filter(
+        (plugin) => !ignoredCustomSet.has(plugin.name) && Object.prototype.hasOwnProperty.call(customSources, plugin.name),
+      ).length;
+      const ignoredCustomCount = plugins.filter((plugin) => ignoredCustomSet.has(plugin.name)).length;
       const [pickerOpen, setPickerOpen] = useState(false);
       const [picked, setPicked] = useState([]);
       const [results, setResults] = useState(null);
@@ -3346,21 +3405,28 @@ window.__ModuleLoader__.load({
       const [resetPicked, setResetPicked] = useState([]);
       const [finishMessage, setFinishMessage] = useState(null);
       const [repairing, setRepairing] = useState(false);
+      const [skippedIgnored, setSkippedIgnored] = useState([]);
 
       const reset = snapshot.reset ?? { active: false };
 
       const runCheck = async (names) => {
         setResults(null);
+        setSkippedIgnored([]);
         const job = await jobs.run(() => api.integrityCheck({ names }), {
           onDone: (result) => {
             const list = result.result?.results ?? [];
+            const skipped = result.result?.skippedIgnored ?? [];
             setResults(list);
+            setSkippedIgnored(skipped);
             const bad = list.filter((item) => item.status === 'tampered');
             if (bad.length) toast(`${bad.length} 个插件与官方源不一致`, 'bad');
-            else toast(t('integrity.resultOk'), 'ok');
+            else if (list.length) toast(t('integrity.resultOk'), 'ok');
           },
         });
-        if (job?.state === 'done') setResults(job.result?.results ?? []);
+        if (job?.state === 'done') {
+          setResults(job.result?.results ?? []);
+          setSkippedIgnored(job.result?.skippedIgnored ?? []);
+        }
       };
 
       const runRepair = async (names) => {
@@ -3429,6 +3495,11 @@ window.__ModuleLoader__.load({
             'div',
             { className: 'ph-card-block-main' },
             h('div', { className: 'ph-section-title' }, t('integrity.installed', { n: plugins.length })),
+            h(
+              'div',
+              { className: 'ph-faint' },
+              t('integrity.customSummary', { custom: customSourceCount, ignored: ignoredCustomCount }),
+            ),
             h('div', { className: 'ph-faint' }, t('integrity.slow')),
             h('div', { className: 'ph-mono' }, `source: ${snapshot.settings.integrityChannel}`),
           ),
@@ -3436,9 +3507,17 @@ window.__ModuleLoader__.load({
             'div',
             { className: 'ph-card-actions' },
             h(Button, { variant: 'primary', icon: 'shieldCheck', disabled: !plugins.length, onClick: () => runCheck(null) }, t('integrity.checkAll')),
-            h(Button, { icon: 'listChecks', disabled: !plugins.length, onClick: () => { setPicked(plugins.map((p) => p.name)); setPickerOpen(true); } }, t('integrity.checkCustom')),
+            h(Button, { icon: 'listChecks', disabled: !plugins.length, onClick: () => { setPicked(plugins.filter((p) => !ignoredCustomSet.has(p.name)).map((p) => p.name)); setPickerOpen(true); } }, t('integrity.checkCustom')),
           ),
         ),
+        skippedIgnored.length
+          ? h(
+              Notice,
+              { tone: 'warn', icon: 'alert' },
+              t('integrity.ignoredSelected'),
+              h('div', { className: 'ph-faint', style: { marginTop: 4 } }, skippedIgnored.join('、')),
+            )
+          : null,
         results
           ? h(
               'div',
@@ -3808,7 +3887,7 @@ window.__ModuleLoader__.load({
       };
 
       if (view === 'sourceCheck') {
-        return h(SourceCheckView, { t, snapshot, api, toast, onBack: () => setView('channels') });
+        return h(SourceCheckView, { t, snapshot, api, toast, reload, onBack: () => setView('channels') });
       }
 
       return h(
@@ -3884,7 +3963,7 @@ window.__ModuleLoader__.load({
      * 重置一次”的计时器。某个插件超时只会终止当前轮并弹出网络提示，不推进
      * idle → first → done 的轮次状态；已查到的插件会从列表移除，重试时不再检查。
      */
-    function SourceCheckView({ t, snapshot, api, toast, onBack }) {
+    function SourceCheckView({ t, snapshot, api, toast, reload, onBack }) {
       const selfName = snapshot.self?.name ?? 'dsh-plugin-custodian';
       const installed = useMemo(
         () =>
@@ -3894,9 +3973,29 @@ window.__ModuleLoader__.load({
             .sort((a, b) => a.name.localeCompare(b.name)),
         [snapshot.plugins, selfName],
       );
+      const customSourceMap = snapshot.customSources ?? {};
+      const ignoredCustomSources = snapshot.ignoredCustomSources ?? [];
+      const ignoredCustomSet = useMemo(() => new Set(ignoredCustomSources), [ignoredCustomSources]);
+      const customPlugins = useMemo(
+        () => installed.filter((plugin) => Object.prototype.hasOwnProperty.call(customSourceMap, plugin.name)),
+        [installed, customSourceMap],
+      );
+      const ignoredPlugins = useMemo(
+        () => installed.filter((plugin) => ignoredCustomSet.has(plugin.name)),
+        [installed, ignoredCustomSet],
+      );
+      const candidates = useMemo(
+        () =>
+          installed.filter(
+            (plugin) =>
+              !ignoredCustomSet.has(plugin.name) &&
+              !Object.prototype.hasOwnProperty.call(customSourceMap, plugin.name),
+          ),
+        [installed, ignoredCustomSet, customSourceMap],
+      );
       const baseChannel = snapshot.settings?.versionChannel || SOURCE_OPTIONS[1].url;
       const alternateChannel = otherSource(baseChannel);
-      const [remaining, setRemaining] = useState(installed);
+      const [remaining, setRemaining] = useState(candidates);
       const [detected, setDetected] = useState(0);
       const [phase, setPhase] = useState('idle');
       const [activeChannel, setActiveChannel] = useState(baseChannel);
@@ -3909,6 +4008,8 @@ window.__ModuleLoader__.load({
       const [saveChoice, setSaveChoice] = useState(null);
       const [saving, setSaving] = useState(false);
       const [confirmRedetect, setConfirmRedetect] = useState(false);
+      const [subView, setSubView] = useState('main');
+      const [sourceModal, setSourceModal] = useState(null);
       const runIdRef = useRef(0);
 
       useEffect(
@@ -3941,6 +4042,8 @@ window.__ModuleLoader__.load({
               setSaveChoice(null);
               setReading(false);
             }, 600);
+          } else {
+            setRemaining(Array.isArray(result?.remaining) ? result.remaining : candidates);
           }
         })();
         return () => {
@@ -4000,7 +4103,7 @@ window.__ModuleLoader__.load({
         setSaving(true);
         try {
           const remainingNames = new Set(remaining.map((item) => item.name));
-          const official = installed
+          const official = candidates
             .map((item) => item.name)
             .filter((name) => !remainingNames.has(name));
           const result = await api.sourceCheckSave({ official });
@@ -4021,7 +4124,7 @@ window.__ModuleLoader__.load({
           setSaved(null);
           setRestored(false);
           setSaveChoice(null);
-          setRemaining(installed);
+          setRemaining(candidates);
           setDetected(0);
           setPhase('idle');
           setActiveChannel(baseChannel);
@@ -4037,19 +4140,175 @@ window.__ModuleLoader__.load({
 
       const startFreshDetection = () => {
         setConfirmRedetect(false);
-        setRemaining(installed);
+        setRemaining(candidates);
         setDetected(0);
         setPhase('idle');
         setActiveChannel(baseChannel);
         setSaveChoice(null);
         setRestored(false);
         setNetworkError(false);
-        runRound(false, installed);
+        runRound(false, candidates);
       };
 
       const requestRedetect = () => {
         if (saved?.checkedAt) setConfirmRedetect(true);
         else startFreshDetection();
+      };
+
+      const mutateCustom = async (action, name, url) => {
+        try {
+          await api.customSourceAction({ action, name, url });
+          await reload?.();
+          if (action === 'set' || action === 'ignore') {
+            setRemaining((previous) => previous.filter((entry) => entry.name !== name));
+          } else if (action === 'delete' || action === 'unignore') {
+            const plugin = installed.find((item) => item.name === name);
+            if (plugin) {
+              setRemaining((previous) =>
+                previous.some((entry) => entry.name === name)
+                  ? previous
+                  : [...previous, plugin].sort((a, b) => a.name.localeCompare(b.name)),
+              );
+            }
+          }
+          toast?.(t('sourceCheck.configSaved'), 'ok');
+        } catch (error) {
+          toast?.(t('sourceCheck.configFailed', { reason: error.message }), 'bad');
+          throw error;
+        }
+      };
+
+      const openList = async (next) => {
+        try {
+          await reload?.();
+        } catch {
+          /* 分组刷新失败时仍用当前快照打开列表 */
+        }
+        setSubView(next);
+      };
+
+      const openSourceModal = (name, url = '') => setSourceModal({ name, url });
+      const closeSourceModal = () => setSourceModal(null);
+      const saveSourceModal = async (url) => {
+        if (!sourceModal?.name) return;
+        await mutateCustom('set', sourceModal.name, url);
+        setSourceModal(null);
+      };
+
+      const sourceModalNode = sourceModal
+        ? h(CustomSourceModal, {
+            t,
+            title: sourceModal.url
+              ? t('sourceCheck.changeSourceTitle')
+              : t('sourceCheck.addSourceTitle'),
+            name: sourceModal.name,
+            initialUrl: sourceModal.url,
+            onClose: closeSourceModal,
+            onSave: saveSourceModal,
+          })
+        : null;
+
+      const renderSourceList = (mode) => {
+        const isCustom = mode === 'custom';
+        const items = isCustom ? customPlugins : ignoredPlugins;
+        const groups = groupPluginsByHomepage(snapshot, items);
+        return h(
+          Fragment,
+          null,
+          h(
+            'div',
+            {
+              className: 'ph-card-block',
+              style: { flexDirection: 'column', alignItems: 'stretch' },
+            },
+            h(
+              'div',
+              { style: { display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' } },
+              h(
+                Button,
+                {
+                  variant: 'ghost',
+                  size: 'sm',
+                  icon: 'arrowLeft',
+                  disabled: checking,
+                  onClick: () => setSubView('main'),
+                },
+                t('app.back'),
+              ),
+              h(
+                'div',
+                { className: 'ph-section-title' },
+                h(Icon, { name: 'listChecks', size: 14 }),
+                t(isCustom ? 'sourceCheck.customListButton' : 'sourceCheck.ignoredListButton'),
+              ),
+            ),
+          ),
+          items.length === 0
+            ? h(Empty, null, t(isCustom ? 'sourceCheck.emptyCustomList' : 'sourceCheck.emptyIgnoredList'))
+            : groups.map(({ group, plugins }) =>
+                h(
+                  'div',
+                  { key: group.id, className: 'ph-section' },
+                  h('div', { className: 'ph-section-title' }, group.name),
+                  h(
+                    'div',
+                    { className: 'ph-list' },
+                    plugins.map((plugin) =>
+                      h(
+                        'div',
+                        { key: plugin.name, className: 'ph-list-item' },
+                        h('span', { className: 'ph-mono', style: { flex: 1 } }, plugin.name),
+                        plugin.version ? h('span', { className: 'ph-chip' }, `v${plugin.version}`) : null,
+                        isCustom
+                          ? h(
+                              Button,
+                              {
+                                size: 'sm',
+                                variant: 'ghost',
+                                icon: 'refresh',
+                                title: t('sourceCheck.changeCustomSource'),
+                                'aria-label': t('sourceCheck.changeCustomSource'),
+                                onClick: () =>
+                                  openSourceModal(plugin.name, customSourceMap[plugin.name] ?? ''),
+                              },
+                              null,
+                            )
+                          : h(
+                              Button,
+                              {
+                                size: 'sm',
+                                variant: 'ghost',
+                                icon: 'pencil',
+                                title: t('sourceCheck.addCustomSource'),
+                                'aria-label': t('sourceCheck.addCustomSource'),
+                                onClick: () => openSourceModal(plugin.name, ''),
+                              },
+                              null,
+                            ),
+                        h(
+                          Button,
+                          {
+                            size: 'sm',
+                            variant: 'ghost',
+                            icon: 'trash',
+                            title: isCustom
+                              ? t('sourceCheck.deleteCustomSource')
+                              : t('sourceCheck.removeFromIgnored'),
+                            'aria-label': isCustom
+                              ? t('sourceCheck.deleteCustomSource')
+                              : t('sourceCheck.removeFromIgnored'),
+                            style: { color: 'var(--dsw-alias-state-error-primary)' },
+                            onClick: () => mutateCustom(isCustom ? 'delete' : 'unignore', plugin.name),
+                          },
+                          null,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          sourceModalNode,
+        );
       };
 
       const statusText =
@@ -4073,6 +4332,8 @@ window.__ModuleLoader__.load({
           ),
         );
       }
+
+      if (subView !== 'main') return renderSourceList(subView);
 
       return h(
         Fragment,
@@ -4200,6 +4461,28 @@ window.__ModuleLoader__.load({
                 ),
               )
             : null,
+          h(
+            'div',
+            { className: 'ph-actions' },
+            h(
+              Button,
+              {
+                icon: 'listChecks',
+                disabled: checking,
+                onClick: () => openList('custom'),
+              },
+              t('sourceCheck.customListButton'),
+            ),
+            h(
+              Button,
+              {
+                icon: 'listChecks',
+                disabled: checking,
+                onClick: () => openList('ignored'),
+              },
+              t('sourceCheck.ignoredListButton'),
+            ),
+          ),
         ),
         h(
           'div',
@@ -4224,6 +4507,36 @@ window.__ModuleLoader__.load({
                       h('div', { className: 'ph-mono' }, item.name),
                       item.version ? h('div', { className: 'ph-faint' }, `v${item.version}`) : null,
                     ),
+                    phase === 'done'
+                      ? h(
+                          'div',
+                          { className: 'ph-actions' },
+                          h(
+                            Button,
+                            {
+                              size: 'sm',
+                              variant: 'ghost',
+                              icon: 'pencil',
+                              title: t('sourceCheck.addCustomSource'),
+                              'aria-label': t('sourceCheck.addCustomSource'),
+                              onClick: () => openSourceModal(item.name, ''),
+                            },
+                            null,
+                          ),
+                          h(
+                            Button,
+                            {
+                              size: 'sm',
+                              variant: 'ghost',
+                              icon: 'ban',
+                              title: t('sourceCheck.ignorePlugin'),
+                              'aria-label': t('sourceCheck.ignorePlugin'),
+                              onClick: () => mutateCustom('ignore', item.name),
+                            },
+                            null,
+                          ),
+                        )
+                      : null,
                   ),
                 ),
               )
@@ -4263,6 +4576,89 @@ window.__ModuleLoader__.load({
             ),
           },
           h('p', { style: { margin: 0, lineHeight: 1.7 } }, t('sourceCheck.redetectBody')),
+        ),
+        sourceModalNode,
+      );
+    }
+
+    /** 添加 / 更改自定义源的小弹窗。 */
+    function CustomSourceModal({ t, title, name, initialUrl, onClose, onSave }) {
+      const [url, setUrl] = useState(initialUrl ?? '');
+      const [error, setError] = useState(null);
+      const [busy, setBusy] = useState(false);
+      const submit = async () => {
+        if (busy) return;
+        const text = url.trim();
+        let valid = false;
+        try {
+          const parsed = new URL(text);
+          valid =
+            (parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
+            Boolean(parsed.hostname) &&
+            !parsed.username &&
+            !parsed.password &&
+            !parsed.search &&
+            !parsed.hash;
+        } catch {
+          valid = false;
+        }
+        if (!valid) {
+          setError(t('sourceCheck.sourceUrlInvalid'));
+          return;
+        }
+        setBusy(true);
+        setError(null);
+        try {
+          await onSave(text);
+        } catch (failure) {
+          setError(failure?.message ?? String(failure));
+        } finally {
+          setBusy(false);
+        }
+      };
+      return h(
+        Modal,
+        {
+          open: true,
+          title,
+          icon: 'pencil',
+          onClose: busy ? () => {} : onClose,
+          footer: h(
+            Fragment,
+            null,
+            h(Button, { variant: 'ghost', disabled: busy, onClick: onClose }, t('common.cancel')),
+            h(
+              Button,
+              { variant: 'primary', icon: 'check', disabled: busy || !url.trim(), onClick: submit },
+              t('common.confirm'),
+            ),
+          ),
+        },
+        h(
+          'div',
+          { className: 'ph-section' },
+          h('div', { className: 'ph-section-title' }, name),
+          h(
+            'label',
+            { className: 'ph-section' },
+            h('span', { className: 'ph-faint' }, t('sourceCheck.sourceUrlLabel')),
+            h('input', {
+              className: 'ph-input ph-input--wide',
+              value: url,
+              placeholder: t('sourceCheck.sourceUrlPlaceholder'),
+              disabled: busy,
+              autoFocus: true,
+              onChange: (event) => setUrl(event.target.value),
+              onKeyDown: (event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault();
+                  submit();
+                }
+              },
+            }),
+          ),
+          h('div', { className: 'ph-faint' }, t('sourceCheck.sourceUrlHint')),
+          error ? h('div', { className: 'ph-error' }, error) : null,
         ),
       );
     }
@@ -4360,6 +4756,10 @@ window.__ModuleLoader__.load({
       };
 
       const items = data?.items ?? [];
+      const ignoredCustomNames = snapshot.ignoredCustomSources ?? [];
+      const ignoredCustomCount = snapshot.plugins.filter((plugin) =>
+        ignoredCustomNames.includes(plugin.name),
+      ).length;
 
       return h(
         Fragment,
@@ -4442,6 +4842,9 @@ window.__ModuleLoader__.load({
           h(
             'div',
             { className: 'ph-section' },
+            ignoredCustomCount > 0
+              ? h(Notice, { tone: 'warn', icon: 'alert' }, t('updates.customIgnoredNotice'))
+              : null,
             h('div', { className: 'ph-section-title' }, t('updates.ignoredOnce')),
             Object.keys(snapshot.ignored.once).length
               ? Object.entries(snapshot.ignored.once).map(([name, version]) =>
@@ -6126,6 +6529,8 @@ ${list}
         SourceCheckView,
         otherSource,
         formatSavedDate,
+        groupPluginsByHomepage,
+        CustomSourceModal,
         promptItemsOf,
         nativeTargetOf,
         openNativeSection,

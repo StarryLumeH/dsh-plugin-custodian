@@ -587,6 +587,60 @@ assert.ok(sourceViewText.includes('sourceCheck.notChecked'), '初始状态必须
 assert.ok(sourceViewText.includes('sourceCheck.check'), '初始状态必须提供一键检测按钮');
 assert.ok(sourceViewText.includes('dsh-pet'), '列表必须显示已安装插件');
 assert.ok(!sourceViewText.includes('dsh-plugin-custodian'), '插件管理器自己不能在检测列表里');
+assert.ok(sourceViewText.includes('sourceCheck.customListButton'), '必须提供已自定义源插件列表入口');
+assert.ok(sourceViewText.includes('sourceCheck.ignoredListButton'), '必须提供已忽略自定义插件列表入口');
+
+const customSnapshot = {
+  ...snapshot,
+  customSources: { 'dsh-pet': 'https://registry.example.com' },
+  ignoredCustomSources: [],
+};
+const customViewText = collectText(
+  internals.SourceCheckView({ t: tStub, snapshot: customSnapshot, api: apiStub, onBack: () => {} }),
+).join('\n');
+assert.ok(!customViewText.includes('dsh-pet'), '已设置自定义源的插件不应留在待处理列表');
+assert.ok(customViewText.includes('sourceCheck.empty'), '待处理列表为空时应显示空状态');
+
+const groupedFixture = {
+  groups: [
+    { id: 'g1', name: '安全防护', order: 0 },
+    { id: 'g2', name: '文档处理', order: 1 },
+    { id: 'g3', name: '代码', order: 2 },
+  ],
+  defaultGroupId: 'g1',
+  assign: {
+    a: 'g1', b: 'g1', c: 'g1',
+    d: 'g2', e: 'g2', f: 'g2',
+    x: 'g3', y: 'g3', z: 'g3',
+  },
+};
+const grouped = internals.groupPluginsByHomepage(groupedFixture, [
+  { name: 'c' },
+  { name: 'e' },
+  { name: 'z' },
+]);
+assert.deepEqual(
+  grouped.map((entry) => [entry.group.name, entry.plugins.map((plugin) => plugin.name)]),
+  [
+    ['安全防护', ['c']],
+    ['文档处理', ['e']],
+    ['代码', ['z']],
+  ],
+  '自定义源列表必须按首页分组归类',
+);
+
+const sourceModalText = collectText(
+  internals.CustomSourceModal({
+    t: tStub,
+    title: tStub('sourceCheck.addSourceTitle'),
+    name: 'dsh-pet',
+    initialUrl: '',
+    onClose: () => {},
+    onSave: async () => {},
+  }),
+).join('\n');
+assert.ok(sourceModalText.includes('dsh-pet'), '添加自定义源弹窗必须显示目标插件');
+assert.ok(sourceModalText.includes('sourceCheck.sourceUrlLabel'), '弹窗必须包含自定义源地址输入');
 
 console.log(
   `工厂装配 ok：${declared.size} 条文案，${keys.size} 个在用键，侧栏入口 id=${sidebarEntry.options.id}，` +
