@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "0.2.2",
+  "version": "0.2.2-force.1",
   "files": {
     "client.js": "07702eb34574b71bb49d2a90f7ac1a42a5af42395454b3ab86e77355273103c2",
     "cordis.patch.yml": "dec40cb697b2db1719296ae85f8fe526057f57f19a3f15f1f21893647c69d0af",
@@ -36,6 +36,6 @@
     "lib/host/zip.js": "89460a6afc1267c30c48cbb5d6e749cda3c42af60287b5c53b12249b2afb4516",
     "locale/en.json": "563a42f4b775da793da84257b1ddf8613b98be6f09308c103f5ba2cd9f09d132",
     "locale/zh.json": "2c2e1d8043d602cc93b2d8259991965aade5a676695b46fd5c9543897dccc2f0",
-    "package.json": "8a203f54ed6843932ff3e45334dde25a0575bff56d729822cd5ea8dd49321a10"
+    "package.json": "2565eaee4907a844f82a21bd748fc7f3ea90a64587859a4122062c68fcaf6f00"
   }
 }

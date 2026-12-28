@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-custodian",
-  "version": "0.2.2",
+  "version": "0.2.2-force.1",
   "description": "DeepSeek Harness 插件管理器：分组归类、启停与重载、组件开关、插件备注、完整性校验、更新检查、备份导入与一键重置。",
   "private": true,
   "repository": {
