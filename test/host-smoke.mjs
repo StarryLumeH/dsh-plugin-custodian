@@ -18,6 +18,7 @@ import { join } from 'node:path';
 // 自检绝不写用户真实的那份 state.json
 const sandbox = mkdtempSync(join(tmpdir(), 'ph-host-'));
 process.env.DSH_PLUGIN_CUSTODIAN_DATA_DIR = sandbox;
+process.env.DSH_PLUGIN_CUSTODIAN_GUARD_WORKER = '0';
 delete process.env.DSH_PROFILE_DIR;
 
 const entry = await import('../index.js');
@@ -30,7 +31,7 @@ assert.equal(MOUNT_PATH, '/plugin-custodian');
 
 // ── 路由表 ────────────────────────────────────────────────────────────────
 const routes = createRoutes(new Proxy({}, { get: () => async () => null }));
-assert.equal(routes.length, 35, `端点数量变了（${routes.length}），记得同步文档`);
+assert.equal(routes.length, 37, `端点数量变了（${routes.length}），记得同步文档`);
 const seen = new Set();
 for (const route of routes) {
   const key = `${route.method} ${route.path}`;

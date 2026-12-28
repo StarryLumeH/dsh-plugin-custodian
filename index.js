@@ -15,6 +15,7 @@ import { createStore } from './lib/host/store.js';
 import { createRoutes, MOUNT_PATH } from './lib/host/routes.js';
 import { profileDir, resolveProfileDir } from './lib/host/paths.js';
 import { createForceService } from './lib/host/force-update.js';
+import { createGuardService } from './lib/host/guard.js';
 import { basename } from 'node:path';
 
 const require = createRequire(import.meta.url);
@@ -41,6 +42,21 @@ export async function apply(ctx) {
   const logger = createLogger({ isEnabled: () => Boolean(store.peek()?.settings.logging) });
   const registry = createRegistry({ ctx, logger });
   const jobs = createJobRegistry({ logger });
+  const readDshVersion = () => {
+    try {
+      const graph = ctx.get?.('clientModules')?.graph?.();
+      const version = graph?.release?.version;
+      return typeof version === 'string' && version ? version : null;
+    } catch {
+      return null;
+    }
+  };
+  const guard = createGuardService({
+    selfVersion: pkg.version,
+    logger,
+    dshVersion: readDshVersion,
+    workerEnabled: process.env.DSH_PLUGIN_CUSTODIAN_GUARD_WORKER !== '0',
+  });
   const force = createForceService({
     selfVersion: pkg.version,
     profileName:
@@ -63,6 +79,7 @@ export async function apply(ctx) {
     logger,
     reset,
     force,
+    guard,
     selfName: pkg.name,
     selfVersion: pkg.version,
   });
@@ -74,7 +91,11 @@ export async function apply(ctx) {
   // 强制更新状态的后台恢复与每 2 秒校验；插件卸载时停掉定时器。
   ctx.effect(() => {
     const stopForce = force.start();
-    return () => stopForce();
+    const stopGuard = guard.start();
+    return () => {
+      stopGuard();
+      stopForce();
+    };
   }, 'dsh-plugin-custodian: force guard');
 
   const webServer = ctx.get('webServer');

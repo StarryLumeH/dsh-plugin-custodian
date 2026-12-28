@@ -666,6 +666,99 @@ const sourceModalText = collectText(
 assert.ok(sourceModalText.includes('dsh-pet'), '添加自定义源弹窗必须显示目标插件');
 assert.ok(sourceModalText.includes('sourceCheck.sourceUrlLabel'), '弹窗必须包含自定义源地址输入');
 
+// ── 安全守护中心：关于页入口、守护状态卡片、盾牌动效节点 ──────────────────
+{
+  tabOverride = 'about';
+  currentHub = {
+    ctx: { get: () => undefined },
+    t: tStub,
+    snapshot,
+    setSnapshot: () => {},
+    reload: noopAsync,
+    toast: () => {},
+    jobs: { run: noopAsync, job: null, busy: false },
+    api: apiStub,
+    loading: false,
+    error: null,
+  };
+  const aboutTree = mainPanel.component();
+  const guardEntry = findHostNodes(
+    aboutTree,
+    (node) => node.type === 'button' && collectText(node).join('').includes('guard.entry'),
+  );
+  assert.ok(guardEntry.length > 0, '关于页必须提供插件安全守护中心入口');
+  assert.ok(
+    findHostNodes(aboutTree, (node) => node.props?.className?.includes?.('ph-guard-entry')).length > 0,
+    '关于页右侧入口必须渲染为守护中心卡片按钮',
+  );
+
+  internals.guardStore.state = {
+    status: 'active',
+    lock: 0,
+    reason: '',
+    guardianCount: 4,
+    guardians: [
+      { id: 'integrity', status: 'running' },
+      { id: 'dsh', status: 'running' },
+      { id: 'force', status: 'running' },
+      { id: 'redshield', status: 'running' },
+    ],
+    lastCheckAt: 1_760_000_000_000,
+    lastDeepCheckAt: 1_760_000_000_000,
+    workerAlive: true,
+    dshProtected: true,
+    pluginFiles: 35,
+  };
+  currentHub = {
+    ...currentHub,
+    t: tStub,
+    snapshot,
+  };
+  const centerNode = internals.GuardianCenter({ onBack: () => {} });
+  const centerText = collectText(centerNode).join('\n');
+  assert.ok(centerText.includes('guard.hero'), '守护中心必须显示运行中主状态');
+  assert.ok(centerText.includes('guard.overviewDesc(4)'), '守护中心必须显示真实守护程序数量');
+  assert.ok(centerText.includes('guard.redTitle') && centerText.includes('guard.redDesc'), '必须展示红盾守护卡片');
+  assert.ok(centerText.includes('guard.forceTitle') && centerText.includes('guard.forceDesc'), '必须展示强制更新守护卡片');
+  assert.ok(centerText.includes('guard.integrityTitle') && centerText.includes('guard.integrityDesc'), '必须展示完整性守护卡片');
+  assert.ok(centerText.includes('guard.dshTitle') && centerText.includes('guard.dshDesc'), '必须展示 DSH 核心守护卡片');
+  assert.ok(centerText.includes('guard.running'), '正常状态必须显示运行中');
+  assert.ok(centerText.includes('guard.guarding'), '红盾必须显示守护中');
+  assert.ok(
+    findHostNodes(centerNode, (node) => node.props?.className?.includes?.('ph-shield-ring')).length > 0,
+    '守护中心必须渲染旋转环盾牌',
+  );
+  assert.ok(
+    findHostNodes(centerNode, (node) => node.props?.className?.includes?.('ph-shield-core')).length > 0,
+    '守护中心必须渲染盾牌主体',
+  );
+  assert.ok(
+    findHostNodes(centerNode, (node) => node.props?.className?.includes?.('ph-guard-card')).length >= 4,
+    '守护中心必须渲染全部守护卡片',
+  );
+
+  // 异常锁定门禁：不可关闭、仅提供官方恢复入口
+  internals.guardStore.state = { ...internals.guardStore.state, lock: 1, status: 'locked', reason: 'plugin-modified' };
+  const gateNode = internals.GuardLockGate({ t: tStub });
+  const gateText = collectText(gateNode).join('\n');
+  assert.ok(gateText.includes('guard.lockedTitle'), '篡改锁定必须显示锁定标题');
+  assert.ok(gateText.includes('guard.lockedNotice'), '篡改锁定必须提示重新安装或更新');
+  assert.ok(gateText.includes('guard.openRelease'), '篡改锁定必须提供官方 Release 入口');
+  assert.ok(!gateText.includes('common.close'), '篡改锁定不能有关闭按钮');
+  assert.equal(
+    findHostNodes(gateNode, (node) => node.props?.['aria-label'] === 'common.close').length,
+    0,
+    '篡改锁定不能渲染关闭 X',
+  );
+  assert.ok(
+    findHostNodes(gateNode, (node) => node.props?.className?.includes?.('ph-guard-gate')).length > 0,
+    '篡改锁定必须渲染全屏门禁',
+  );
+  internals.guardStore.state = null;
+  currentHub = null;
+  tabOverride = null;
+}
+
 // ── 不兼容插件：红色 ⚠、提示与升级按钮 ────────────────────────────────────
 {
   const incompatibleSnapshot = {

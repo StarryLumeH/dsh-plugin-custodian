@@ -647,6 +647,59 @@ window.__ModuleLoader__.load({
         'Could not obtain trusted time. Check your network and try again.',
       ],
       'force.emergencyActiveTitle': ['紧急使用中', 'Emergency access active'],
+      'guard.entry': ['插件安全守护中心', 'Security Guardian Center'],
+      'guard.entryHint': ['查看安全守护状态', 'View guardian status'],
+      'guard.title': ['插件安全守护中心', 'Security Guardian Center'],
+      'guard.hero': ['插件管理器安全守护程序运行中', 'Plugin Custodian security guardians are running'],
+      'guard.heroLocked': ['安全守护程序已进入保护性锁定', 'Security guardians are locked to protect the plugin'],
+      'guard.heroDegraded': ['插件管理器安全守护程序运行中', 'Plugin Custodian security guardians are running'],
+      'guard.overviewTitle': ['安全守护程序', 'Security guardian'],
+      'guard.overviewDesc': [
+        '插件内置 {n} 个轻量级安全守护程序，仅用于守护本插件不被未知危险程序篡改。',
+        'This plugin includes {n} lightweight security guardians to help protect it from tampering.',
+      ],
+      'guard.running': ['运行中', 'Running'],
+      'guard.guarding': ['守护中', 'Guarding'],
+      'guard.redTitle': ['红盾守护程序', 'Red Shield guardian'],
+      'guard.redDesc': [
+        '当使用导入功能时，红盾保护机制会尽可能保护你不导入安装有问题的插件',
+        'When importing, the Red Shield mechanism helps keep broken plugins out of your installation.',
+      ],
+      'guard.forceTitle': ['强制更新守护', 'Mandatory update guardian'],
+      'guard.forceDesc': [
+        '轻量级检查更新程序，进入本插件时检查更新，确保及时更新至没有安全漏洞的版本',
+        'Lightweight update check that runs when you enter this plugin, helping you stay on a safer version.',
+      ],
+      'guard.integrityTitle': ['完整性守护', 'Integrity guardian'],
+      'guard.integrityDesc': [
+        '在进入和使用本插件时轻量校验关键文件，发现异常立即保护插件',
+        'Lightweight checks of key files while you use the plugin, locking it if something changes unexpectedly.',
+      ],
+      'guard.dshTitle': ['DSH 核心守护', 'DSH core guardian'],
+      'guard.dshDesc': [
+        '只读检查已安装的 DSH 核心文件，不修改、不删除 DSH 本体',
+        'Read-only checks of installed DSH core files; DSH itself is never modified or deleted.',
+      ],
+      'guard.degraded': ['未覆盖', 'Not covered'],
+      'guard.error': ['异常', 'Error'],
+      'guard.locked': ['已锁定', 'Locked'],
+      'guard.initializing': ['启动中', 'Starting'],
+      'guard.lastCheck': ['最近校验：{time}', 'Last check: {time}'],
+      'guard.checkNow': ['立即自检', 'Check now'],
+      'guard.checking': ['自检中…', 'Checking…'],
+      'guard.checkDone': ['自检完成，未发现异常', 'Check complete, no issues found'],
+      'guard.checkFailed': ['自检发现异常，请重新安装或更新插件', 'A check found an issue. Reinstall or update the plugin.'],
+      'guard.statsGuardians': ['守护程序', 'Guardians'],
+      'guard.statsProtected': ['最近校验', 'Last check'],
+      'guard.statsState': ['守护状态', 'Status'],
+      'guard.neverChecked': ['尚未校验', 'Not checked yet'],
+      'guard.lockedTitle': ['插件校验异常', 'Plugin verification failed'],
+      'guard.lockedNotice': [
+        '插件完整性校验未通过，请重新安装或更新插件后继续使用。',
+        'Plugin integrity verification failed. Reinstall or update the plugin before continuing.',
+      ],
+      'guard.openRelease': ['前往 Release 页面', 'Open the Release page'],
+      'guard.aboutEntryHint': ['查看守护状态', 'View guardian status'],
       'about.permissionsTitle': ['使用的权限与用途', 'Permissions and their purpose'],
       'about.permissionSlots': ['侧栏入口 / 主面板 / 浮层：提供管理界面与提示。', 'Sidebar entry / main panel / overlay: provides the UI and notices.'],
       'about.permissionPluginManager': ['插件管理 API：枚举、启停、重载、安装、卸载。', 'Plugin manager API: list, enable/disable, reload, install, uninstall.'],
@@ -829,6 +882,8 @@ window.__ModuleLoader__.load({
       forceCheck: () => request('/force/check', {}),
       forceEmergencyChallenge: () => request('/force/emergency/challenge', {}),
       forceEmergencyStart: (body) => request('/force/emergency/start', body),
+      guardState: () => request('/guard/state'),
+      guardCheck: () => request('/guard/check', {}),
       backupExport: (body) => request('/backup/export', body),
       backupImport: (body) => request('/backup/import', body),
       backupVerify: (body) => request('/backup/verify', body),
@@ -1057,6 +1112,51 @@ window.__ModuleLoader__.load({
 .ph-force-confirm{display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:11px;border:1px solid var(--dsw-alias-state-error-primary);background:var(--dsw-alias-bg-layer-1)}
 .ph-force-confirm-text{font-size:13px;line-height:1.7;color:var(--dsw-alias-label-primary)}
 .ph-force-error{font-size:12px;line-height:1.6;color:var(--dsw-alias-state-error-primary)}
+.ph-about-row{display:flex;align-items:stretch;gap:14px;flex-wrap:wrap}
+.ph-about-row .ph-about{flex:1;min-width:220px}
+.ph-guard-entry{display:flex;align-items:center;gap:12px;align-self:center;padding:13px 16px;border-radius:14px;border:1px solid var(--dsw-alias-border-l2);background:linear-gradient(135deg,color-mix(in srgb,var(--dsw-alias-state-error-primary) 10%,var(--dsw-alias-bg-layer-1)),var(--dsw-alias-bg-layer-1));color:var(--dsw-alias-label-primary);font:inherit;text-align:left;cursor:pointer;min-width:210px;transition:border-color .18s,transform .18s,box-shadow .18s}
+.ph-guard-entry:hover{border-color:var(--dsw-alias-state-error-primary);transform:translateY(-1px);box-shadow:0 8px 26px color-mix(in srgb,var(--dsw-alias-state-error-primary) 18%,transparent)}
+.ph-guard-entry-icon{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 16%,transparent);color:var(--dsw-alias-state-error-primary);flex:0 0 auto}
+.ph-guard-entry-title{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px}
+.ph-guard-entry-sub{font-size:11.5px;color:var(--dsw-alias-label-secondary);margin-top:2px}
+.ph-guard-page{display:flex;flex-direction:column;gap:16px;padding-bottom:30px}
+.ph-guard-hero{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:26px 18px 22px;border-radius:18px;border:1px solid var(--dsw-alias-border-l2);background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--dsw-alias-state-error-primary) 14%,var(--dsw-alias-bg-layer-1)),var(--dsw-alias-bg-layer-1) 68%);overflow:hidden}
+.ph-shield-stage{position:relative;width:190px;height:190px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 8px 24px color-mix(in srgb,var(--dsw-alias-state-error-primary) 30%,transparent))}
+.ph-shield-svg{width:190px;height:190px;overflow:visible}
+.ph-shield-ring{transform-origin:96px 96px;animation:ph-guard-spin 12s linear infinite}
+.ph-shield-ring-inner{transform-origin:96px 96px;animation:ph-guard-spin-rev 18s linear infinite}
+.ph-shield-core{transform-origin:96px 96px;animation:ph-guard-pulse 2.8s ease-in-out infinite}
+.ph-shield-scan{transform-origin:96px 96px;animation:ph-guard-scan 3.2s linear infinite}
+.ph-guard-status-dot{width:8px;height:8px;border-radius:50%;background:var(--dsw-alias-state-success-primary);box-shadow:0 0 0 0 color-mix(in srgb,var(--dsw-alias-state-success-primary) 45%,transparent);animation:ph-guard-dot 2.2s ease-out infinite;flex:0 0 auto}
+.ph-guard-status-dot--warn{background:var(--dsw-alias-state-warn-primary);box-shadow:none;animation:none}
+.ph-guard-status-dot--error{background:var(--dsw-alias-state-error-primary);box-shadow:0 0 0 0 color-mix(in srgb,var(--dsw-alias-state-error-primary) 45%,transparent);animation:ph-guard-dot 1.2s ease-out infinite}
+.ph-guard-hero-title{font-size:17px;font-weight:700;display:flex;align-items:center;gap:9px;text-align:center}
+.ph-guard-hero-sub{font-size:12.5px;color:var(--dsw-alias-label-secondary);text-align:center;max-width:56ch;line-height:1.7}
+.ph-guard-hero-stats{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:2px}
+.ph-guard-stat{padding:5px 11px;border-radius:999px;border:1px solid var(--dsw-alias-border-l1);background:color-mix(in srgb,var(--dsw-alias-bg-layer-2) 70%,transparent);font-size:11.5px;color:var(--dsw-alias-label-secondary)}
+.ph-guard-stat strong{color:var(--dsw-alias-label-primary);font-weight:600;margin-left:4px}
+.ph-guard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.ph-guard-card{position:relative;display:flex;flex-direction:column;gap:7px;padding:15px 16px;border-radius:14px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);overflow:hidden;transition:border-color .2s,transform .2s,box-shadow .2s}
+.ph-guard-card:hover{border-color:var(--dsw-alias-border-l2);transform:translateY(-1px);box-shadow:0 8px 24px color-mix(in srgb,var(--dsw-alias-label-primary) 6%,transparent)}
+.ph-guard-card::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--dsw-alias-state-success-primary),transparent);opacity:.75}
+.ph-guard-card[data-status="error"]::after,.ph-guard-card[data-status="locked"]::after{background:linear-gradient(180deg,var(--dsw-alias-state-error-primary),transparent)}
+.ph-guard-card[data-status="degraded"]::after{background:linear-gradient(180deg,var(--dsw-alias-state-warn-primary),transparent)}
+.ph-guard-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ph-guard-card-title{font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:8px}
+.ph-guard-card-state{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--dsw-alias-label-secondary);white-space:nowrap}
+.ph-guard-card-desc{font-size:12px;line-height:1.65;color:var(--dsw-alias-label-secondary);margin:0}
+.ph-guard-locked-banner{padding:12px 14px;border-radius:12px;border:1px solid var(--dsw-alias-state-error-primary);background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 8%,var(--dsw-alias-bg-layer-1));color:var(--dsw-alias-label-primary);font-size:12.5px;line-height:1.7}
+.ph-guard-gate{position:fixed;inset:0;z-index:2147483800;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--dsw-alias-bg-mask-3);backdrop-filter:blur(2px)}
+.ph-guard-gate-card{width:min(520px,100%);display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px;border-radius:16px;border:2px solid var(--dsw-alias-state-error-primary);background:var(--dsw-alias-bg-overlay);box-shadow:var(--dsw-elevation-prominent);text-align:center}
+.ph-guard-gate-title{font-size:16px;font-weight:700;color:var(--dsw-alias-state-error-primary)}
+.ph-guard-gate-text{font-size:13px;line-height:1.7;color:var(--dsw-alias-label-primary)}
+.ph-guard-empty{padding:22px;text-align:center;color:var(--dsw-alias-label-secondary);font-size:12.5px}
+@keyframes ph-guard-spin{to{transform:rotate(360deg)}}
+@keyframes ph-guard-spin-rev{to{transform:rotate(-360deg)}}
+@keyframes ph-guard-pulse{0%,100%{transform:scale(1);opacity:.96}50%{transform:scale(1.045);opacity:1}}
+@keyframes ph-guard-scan{0%{transform:rotate(0deg);opacity:.15}50%{opacity:.8}100%{transform:rotate(360deg);opacity:.15}}
+@keyframes ph-guard-dot{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--dsw-alias-state-success-primary) 45%,transparent)}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion: reduce){.ph-shield-ring,.ph-shield-ring-inner,.ph-shield-core,.ph-shield-scan,.ph-guard-status-dot{animation:none!important}}
 .ph-about-block{border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-1);overflow:hidden}
 .ph-about-block-head{display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;background:transparent;border:0;color:inherit;font:inherit;cursor:pointer;text-align:left}
 .ph-about-block-head:hover{background:var(--dsw-alias-bg-layer-2)}
@@ -1751,6 +1851,70 @@ window.__ModuleLoader__.load({
       void runForceCheck();
     }
 
+    // ── 安全守护全局状态（轻量、静默）─────────────────────────────────────────
+    const guardStore = {
+      state: null,
+      pending: null,
+      listeners: new Set(),
+    };
+    let guardRefreshAt = 0;
+
+    function setGuardStore(patch) {
+      Object.assign(guardStore, patch);
+      for (const listener of [...guardStore.listeners]) listener();
+    }
+
+    function useGuardState() {
+      const [, bump] = useState(0);
+      useEffect(() => {
+        const listener = () => bump((value) => value + 1);
+        guardStore.listeners.add(listener);
+        return () => guardStore.listeners.delete(listener);
+      }, []);
+      return guardStore;
+    }
+
+    async function refreshGuardState() {
+      if (guardStore.pending) return guardStore.pending;
+      if (typeof api.guardState !== 'function') return null;
+      guardStore.pending = api
+        .guardState()
+        .then((next) => {
+          if (next) setGuardStore({ state: next });
+          return next;
+        })
+        .catch(() => null)
+        .finally(() => {
+          guardStore.pending = null;
+        });
+      return guardStore.pending;
+    }
+
+    async function runGuardCheck() {
+      if (guardStore.pending) return guardStore.pending;
+      if (typeof api.guardCheck !== 'function') return null;
+      guardStore.pending = api
+        .guardCheck()
+        .then((result) => {
+          if (result?.state) setGuardStore({ state: result.state });
+          else if (result) setGuardStore({ state: result });
+          return result;
+        })
+        .catch(() => null)
+        .finally(() => {
+          guardStore.pending = null;
+        });
+      return guardStore.pending;
+    }
+
+    /** 进入入口、切换页签、使用功能时触发；宿主侧还有 400ms 级节流。 */
+    function triggerGuardCheck() {
+      const now = Date.now();
+      if (now - guardRefreshAt < 600) return;
+      guardRefreshAt = now;
+      void refreshGuardState();
+    }
+
     /** 有可用更新时在插件页面顶部显示一行入口，点击打开更新对话框。 */
     function SelfUpdateBanner() {
       const { t } = useHub();
@@ -1893,8 +2057,10 @@ window.__ModuleLoader__.load({
       const [tab, setTab] = useState('manage');
       const [detailName, setDetailName] = useState(null);
       const [updateCheckToken, setUpdateCheckToken] = useState(0);
+      const [guardOpen, setGuardOpen] = useState(false);
       const goUpdatesAndCheck = () => {
         setDetailName(null);
+        setGuardOpen(false);
         setTab('updates');
         setUpdateCheckToken((value) => value + 1);
       };
@@ -1919,9 +2085,16 @@ window.__ModuleLoader__.load({
 
       const content = pending
         ? null
-        : detailPlugin
+        : guardOpen
+          ? h(GuardianCenter, { onBack: () => setGuardOpen(false) })
+          : detailPlugin
           ? h(PluginDetail, { plugin: detailPlugin, onBack: () => setDetailName(null), onGoUpdates: goUpdatesAndCheck })
-          : renderTab(tab, { onOpenDetail: setDetailName, onGoUpdates: goUpdatesAndCheck, autoCheckToken: updateCheckToken });
+          : renderTab(tab, {
+              onOpenDetail: setDetailName,
+              onGoUpdates: goUpdatesAndCheck,
+              autoCheckToken: updateCheckToken,
+              onOpenGuardian: () => setGuardOpen(true),
+            });
 
       const body = h(
         'div',
@@ -1981,7 +2154,7 @@ window.__ModuleLoader__.load({
         !pending && error ? h(Notice, { tone: 'bad', icon: 'alert' }, error) : null,
         !pending && snapshot.reset?.active ? h(ResetBanner, { reset: snapshot.reset }) : null,
         h(SelfUpdateBanner, null),
-        detailPlugin
+        detailPlugin || guardOpen
           ? null
           : h(
               'div',
@@ -1995,13 +2168,16 @@ window.__ModuleLoader__.load({
                     role: 'tab',
                     'aria-selected': tab === item.key ? 'true' : 'false',
                     className: 'ph-tab',
-                    onClick: () => setTab(item.key),
+                    onClick: () => {
+                      triggerGuardCheck();
+                      setTab(item.key);
+                    },
                   },
                   t(item.label),
                 ),
               ),
             ),
-        detailPlugin
+        detailPlugin || guardOpen
           ? null
           : h(
               'p',
@@ -2333,19 +2509,306 @@ window.__ModuleLoader__.load({
       return `${String(minutes).padStart(2, '0')}:${String(rest).padStart(2, '0')}`;
     }
 
+    /** 守护中心的大盾牌：旋转环、呼吸光、扫描扇区，全部只改 transform/opacity。 */
+    function GuardianShield({ locked = false }) {
+      const main = locked ? '#E5484D' : '#D94B4B';
+      const accent = locked ? '#FF8A8A' : '#FFC66D';
+      return h(
+        'svg',
+        {
+          className: 'ph-shield-svg',
+          viewBox: '0 0 192 192',
+          role: 'img',
+          'aria-label': 'security shield',
+        },
+        h(
+          'defs',
+          null,
+          h(
+            'linearGradient',
+            { id: 'ph-shield-fill', x1: '0%', y1: '0%', x2: '100%', y2: '100%' },
+            h('stop', { offset: '0%', stopColor: '#F26A5E' }),
+            h('stop', { offset: '55%', stopColor: main }),
+            h('stop', { offset: '100%', stopColor: '#8F202D' }),
+          ),
+          h(
+            'linearGradient',
+            { id: 'ph-shield-scan-grad', x1: '0%', y1: '0%', x2: '100%', y2: '0%' },
+            h('stop', { offset: '0%', stopColor: accent, stopOpacity: '0' }),
+            h('stop', { offset: '100%', stopColor: accent, stopOpacity: '.42' }),
+          ),
+          h(
+            'radialGradient',
+            { id: 'ph-shield-glow', cx: '50%', cy: '50%', r: '50%' },
+            h('stop', { offset: '0%', stopColor: accent, stopOpacity: '.28' }),
+            h('stop', { offset: '100%', stopColor: accent, stopOpacity: '0' }),
+          ),
+        ),
+        h('circle', { cx: 96, cy: 96, r: 90, fill: 'url(#ph-shield-glow)' }),
+        h('circle', {
+          cx: 96,
+          cy: 96,
+          r: 86,
+          fill: 'none',
+          stroke: accent,
+          strokeOpacity: '.55',
+          strokeWidth: 1.2,
+          strokeDasharray: '3 11 24 7',
+          className: 'ph-shield-ring',
+        }),
+        h('circle', {
+          cx: 96,
+          cy: 96,
+          r: 74,
+          fill: 'none',
+          stroke: accent,
+          strokeOpacity: '.3',
+          strokeWidth: 1,
+          strokeDasharray: '18 8 2 8',
+          className: 'ph-shield-ring-inner',
+        }),
+        h('path', {
+          d: 'M96 96 L96 9 A87 87 0 0 1 158 38 Z',
+          fill: 'url(#ph-shield-scan-grad)',
+          className: 'ph-shield-scan',
+          style: { mixBlendMode: 'screen' },
+        }),
+        h(
+          'g',
+          { className: 'ph-shield-core' },
+          h('path', {
+            d: 'M96 28 L150 50 V96 C150 129 127 153 96 166 C65 153 42 129 42 96 V50 Z',
+            fill: 'url(#ph-shield-fill)',
+            stroke: accent,
+            strokeWidth: 2.2,
+            strokeLinejoin: 'round',
+          }),
+          h('path', {
+            d: 'M96 39 L140 57 V95 C140 121 122 141 96 153 C70 141 52 121 52 95 V57 Z',
+            fill: 'none',
+            stroke: '#FFE2D2',
+            strokeOpacity: '.32',
+            strokeWidth: 1.4,
+          }),
+          locked
+            ? h('path', {
+                d: 'M96 74 V104 M96 120 V123',
+                stroke: '#FFF4E8',
+                strokeWidth: 7,
+                strokeLinecap: 'round',
+                fill: 'none',
+              })
+            : h('path', {
+                d: 'M76 96 L90 110 L118 79',
+                stroke: '#FFF4E8',
+                strokeWidth: 8,
+                strokeLinecap: 'round',
+                strokeLinejoin: 'round',
+                fill: 'none',
+              }),
+        ),
+        h('circle', { cx: 96, cy: 8, r: 3.2, fill: accent }),
+        h('circle', { cx: 177, cy: 135, r: 2.4, fill: accent, opacity: 0.8 }),
+        h('circle', { cx: 18, cy: 128, r: 2, fill: accent, opacity: 0.65 }),
+      );
+    }
+
+    function guardianStatusLabel(t, status, mode = 'running') {
+      if (status === 'error') return t('guard.error');
+      if (status === 'degraded') return t('guard.degraded');
+      if (status === 'locked') return t('guard.locked');
+      if (status === 'initializing') return t('guard.initializing');
+      return mode === 'guarding' ? t('guard.guarding') : t('guard.running');
+    }
+
+    function GuardianCenter({ onBack }) {
+      const { t } = useHub();
+      const guard = useGuardState();
+      const [busy, setBusy] = useState(false);
+      const state = guard.state;
+      const byId = new Map((state?.guardians ?? []).map((item) => [item.id, item]));
+      const status = state?.status ?? 'active';
+      const locked = Boolean(state?.lock);
+      const count = state?.guardianCount ?? 4;
+      const dshStatus = byId.get('dsh')?.status ?? 'degraded';
+      const integrityStatus = byId.get('integrity')?.status ?? 'running';
+      const forceStatus = byId.get('force')?.status ?? 'running';
+      const redStatus = byId.get('redshield')?.status ?? 'running';
+
+      useEffect(() => {
+        void refreshGuardState();
+      }, []);
+
+      const runCheck = async () => {
+        if (busy) return;
+        setBusy(true);
+        try {
+          const result = await runGuardCheck();
+          pushToast(result?.ok ? t('guard.checkDone') : t('guard.checkFailed'), result?.ok ? 'ok' : 'bad');
+        } finally {
+          setBusy(false);
+        }
+      };
+
+      const card = (id, title, statusValue, description, mode) =>
+        h(
+          'div',
+          { className: 'ph-guard-card', 'data-status': statusValue },
+          h(
+            'div',
+            { className: 'ph-guard-card-head' },
+            h('div', { className: 'ph-guard-card-title' }, h(Icon, { name: 'shieldCheck', size: 15 }), title),
+            h(
+              'span',
+              { className: 'ph-guard-card-state' },
+              h('span', {
+                className: `ph-guard-status-dot${statusValue === 'error' ? ' ph-guard-status-dot--error' : statusValue === 'degraded' ? ' ph-guard-status-dot--warn' : ''}`,
+              }),
+              guardianStatusLabel(t, statusValue, mode),
+            ),
+          ),
+          h('p', { className: 'ph-guard-card-desc' }, description),
+        );
+
+      return h(
+        'div',
+        { className: 'ph-guard-page' },
+        h(
+          'div',
+          { className: 'ph-toolbar' },
+          h(Button, { icon: 'arrowLeft', onClick: onBack }, t('app.back')),
+          h('div', { className: 'ph-section-title' }, h(Icon, { name: 'shieldCheck', size: 15 }), t('guard.title')),
+          h(
+            'div',
+            { className: 'ph-toolbar-right' },
+            h(
+              Button,
+              { icon: 'refresh', variant: 'primary', disabled: busy, onClick: runCheck },
+              busy ? t('guard.checking') : t('guard.checkNow'),
+            ),
+          ),
+        ),
+        h(
+          'div',
+          { className: 'ph-guard-hero' },
+          h(GuardianShield, { locked }),
+          h(
+            'div',
+            { className: 'ph-guard-hero-title' },
+            h('span', { className: `ph-guard-status-dot${locked ? ' ph-guard-status-dot--error' : ''}` }),
+            locked ? t('guard.heroLocked') : t('guard.hero'),
+          ),
+          h(
+            'div',
+            { className: 'ph-guard-hero-sub' },
+            t('guard.overviewDesc', { n: count }),
+          ),
+          h(
+            'div',
+            { className: 'ph-guard-hero-stats' },
+            h('span', { className: 'ph-guard-stat' }, t('guard.statsGuardians'), h('strong', null, String(count))),
+            h(
+              'span',
+              { className: 'ph-guard-stat' },
+              t('guard.statsState'),
+              h('strong', null, locked ? t('guard.locked') : status === 'degraded' ? t('guard.degraded') : t('guard.running')),
+            ),
+            h(
+              'span',
+              { className: 'ph-guard-stat' },
+              t('guard.statsProtected'),
+              h('strong', null, state?.lastCheckAt ? formatTime(state.lastCheckAt) : t('guard.neverChecked')),
+            ),
+          ),
+        ),
+        locked
+          ? h(
+              'div',
+              { className: 'ph-guard-locked-banner' },
+              h('strong', null, t('guard.lockedTitle')),
+              ' · ',
+              t('guard.lockedNotice'),
+            )
+          : null,
+        h(
+          'div',
+          { className: 'ph-guard-grid' },
+          card('overview', t('guard.overviewTitle'), locked ? 'error' : 'running', t('guard.overviewDesc', { n: count }), 'running'),
+          card('integrity', t('guard.integrityTitle'), integrityStatus, t('guard.integrityDesc'), 'running'),
+          card('dsh', t('guard.dshTitle'), dshStatus, t('guard.dshDesc'), 'running'),
+          card('force', t('guard.forceTitle'), forceStatus, t('guard.forceDesc'), 'running'),
+          card('redshield', t('guard.redTitle'), redStatus, t('guard.redDesc'), 'guarding'),
+        ),
+        h(
+          'div',
+          { className: 'ph-faint' },
+          t('guard.overviewDesc', { n: count }),
+        ),
+      );
+    }
+
+    /** 安全性锁定门禁：只在检测到异常时出现，正常用户看不到。 */
+    function GuardLockGate({ t }) {
+      const guard = useGuardState();
+      const state = guard.state;
+      const locked = Boolean(state?.lock);
+
+      useEffect(() => {
+        void refreshGuardState();
+        const timer = setInterval(() => {
+          if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+          void refreshGuardState();
+        }, 4000);
+        return () => clearInterval(timer);
+      }, []);
+
+      if (!locked) return null;
+      return h(
+        'div',
+        { className: 'ph-guard-gate', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('guard.lockedTitle') },
+        h(
+          'div',
+          { className: 'ph-guard-gate-card' },
+          h('div', { style: { width: '140px', height: '140px', display: 'flex', justifyContent: 'center' } }, h(GuardianShield, { locked: true })),
+          h('div', { className: 'ph-guard-gate-title' }, t('guard.lockedTitle')),
+          h('div', { className: 'ph-guard-gate-text' }, t('guard.lockedNotice')),
+          h(
+            'a',
+            {
+              href: 'https://github.com/StarryLumeH/dsh-plugin-custodian/releases/latest',
+              target: '_blank',
+              rel: 'noreferrer',
+              className: 'ph-self-update-link',
+              style: { marginRight: 0 },
+            },
+            t('guard.openRelease'),
+          ),
+        ),
+      );
+    }
+
     /**
      * shell.overlay 的入口：Toast 与自身更新弹窗。
      * 必须 portal——它们是全屏层，留在应用根里会被其它面板盖住。
      */
     function OverlayHost({ t }) {
       const force = useForceState();
+      const guard = useGuardState();
       const locked = Boolean(force.state?.lock);
+      const guardLocked = Boolean(guard.state?.lock);
       const node = h(
         Fragment,
         null,
         h(ToastLayer),
-        h(ForceUpdateGate, { t }),
-        locked ? null : h(SelfUpdateDialog, { t }),
+        h(GuardLockGate, { t }),
+        guardLocked
+          ? null
+          : h(
+              Fragment,
+              null,
+              h(ForceUpdateGate, { t }),
+              locked ? null : h(SelfUpdateDialog, { t }),
+            ),
       );
       if (createPortal && typeof document !== 'undefined' && document.body) return createPortal(node, document.body);
       return node;
@@ -2357,6 +2820,7 @@ window.__ModuleLoader__.load({
       useEffect(() => {
         triggerSelfUpdateCheckOnEntry();
         triggerForceCheckOnEntry();
+        triggerGuardCheck();
         let visible = true;
         const checkVisibility = () => {
           const node = rootRef.current;
@@ -2369,6 +2833,7 @@ window.__ModuleLoader__.load({
             visible = true;
             triggerSelfUpdateCheckOnEntry();
             triggerForceCheckOnEntry();
+            triggerGuardCheck();
           } else if (!shown) {
             visible = false;
           }
@@ -6885,7 +7350,7 @@ ${list}
       );
     }
 
-    function AboutTab() {
+    function AboutTab({ onOpenGuardian } = {}) {
       const { t, ctx, snapshot, reload, toast, api } = useHub();
       const [busy, setBusy] = useState(false);
       const [checking, setChecking] = useState(false);
@@ -6971,15 +7436,40 @@ ${list}
       return h(
         Fragment,
         null,
-        h(
-          'div',
-          { className: 'ph-about' },
-          h('div', { className: 'ph-about-mark' }, h(Icon, { name: 'package', size: 30 })),
-          h('div', { className: 'ph-about-name' }, t('app.title')),
-          h('div', { className: 'ph-faint' }, 'dsh-plugin-custodian · Plugin Custodian'),
-          h('div', { className: 'ph-chip' }, `v${snapshot.self.version}`),
-          h('div', { className: 'ph-faint' }, t('about.tagline')),
-        ),
+          h(
+            'div',
+            { className: 'ph-about-row' },
+            h(
+              'div',
+              { className: 'ph-about' },
+              h('div', { className: 'ph-about-mark' }, h(Icon, { name: 'package', size: 30 })),
+              h('div', { className: 'ph-about-name' }, t('app.title')),
+              h('div', { className: 'ph-faint' }, 'dsh-plugin-custodian · Plugin Custodian'),
+              h('div', { className: 'ph-chip' }, `v${snapshot.self.version}`),
+              h('div', { className: 'ph-faint' }, t('about.tagline')),
+            ),
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'ph-guard-entry',
+                title: t('guard.entryHint'),
+                onClick: () => onOpenGuardian?.(),
+              },
+              h('span', { className: 'ph-guard-entry-icon' }, h(Icon, { name: 'shieldCheck', size: 21 })),
+              h(
+                'span',
+                null,
+                h(
+                  'span',
+                  { className: 'ph-guard-entry-title' },
+                  t('guard.entry'),
+                  h('span', { className: 'ph-guard-status-dot' }),
+                ),
+                h('span', { className: 'ph-guard-entry-sub' }, t('guard.aboutEntryHint')),
+              ),
+            ),
+          ),
         h(
           CollapsibleBlock,
           { title: t('about.updateTitle'), icon: 'download', defaultOpen: true },
@@ -7205,6 +7695,10 @@ ${list}
         ForceUpdateGate,
         forceStore,
         formatRemaining,
+        GuardianCenter,
+        GuardLockGate,
+        guardStore,
+        triggerGuardCheck,
         SourceCheckView,
         otherSource,
         formatSavedDate,

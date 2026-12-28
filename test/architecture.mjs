@@ -37,6 +37,7 @@ const MODULES = {
   'updates.js': 'domain',
   'release.js': 'domain',
   'force-update.js': 'domain',
+  'guard.js': 'domain',
   'source-check.js': 'domain',
   'update-transaction.js': 'domain',
   'backup.js': 'domain',
@@ -50,11 +51,9 @@ const MODULES = {
   'http.js': 'transport',
   'routes.js': 'transport',
 };
-const WORKER = 'argon-worker.cjs';
-
 const files = readdirSync(hostDir);
 for (const file of files) {
-  if (file === WORKER) continue;
+  if (!/\.(?:js|cjs)$/.test(file) || file.endsWith('.cjs')) continue;
   assert.ok(MODULES[file], `lib/host/${file} 没有登记分层，先想清楚它属于哪一层`);
 }
 
@@ -69,7 +68,7 @@ function relativeImports(source) {
 
 const sources = new Map();
 for (const file of files) {
-  if (file === WORKER) continue;
+  if (!/\.(?:js|cjs)$/.test(file) || file.endsWith('.cjs')) continue;
   sources.set(file, readFileSync(join(hostDir, file), 'utf8'));
 }
 
