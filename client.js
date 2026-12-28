@@ -67,6 +67,11 @@ window.__ModuleLoader__.load({
       return `${date.getFullYear()}年${pad(date.getMonth() + 1)}月${pad(date.getDate())}日`;
     }
 
+    function isIncompatiblePlugin(plugin) {
+      const code = plugin?.error?.code;
+      return code === 'incompatible-version' || code === 'incompatible';
+    }
+
     /** 按首页分组把插件归类；每次使用当前 snapshot，保证与首页分组同步。 */
     function groupPluginsByHomepage(snapshot, plugins) {
       const groups = [...(snapshot.groups ?? [])].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
@@ -153,6 +158,11 @@ window.__ModuleLoader__.load({
       'manage.showBuiltin': ['显示内置插件（只读）', 'Show built-in plugins (read-only)'],
       'detail.source': ['来源', 'Source'],
       'manage.countSuffix': ['个插件', 'plugins'],
+      'manage.incompatibleTip': [
+        '当前插件与已安装的deepseek harness版本不匹配，已禁用该插件且无法打开',
+        'This plugin does not match the installed DeepSeek Harness version. It is disabled and cannot be opened.',
+      ],
+      'manage.upgradePlugin': ['升级', 'Upgrade'],
 
       'action.enable': ['启用', 'Enable'],
       'action.disable': ['禁用', 'Disable'],
@@ -293,6 +303,19 @@ window.__ModuleLoader__.load({
       'updates.dshUnknown': ['{v} 版本未声明 DSH 版本要求', 'v{v} declares no DSH requirement'],
       'updates.restartAdvice': ['全部完成后建议重启 DeepSeek Harness 后再使用。', 'Restart DeepSeek Harness when the updates finish.'],
       'updates.failed': ['{n} 个更新失败：{reason}', '{n} updates failed: {reason}'],
+      'updates.recommendedTitle': ['强烈推荐更新', 'Strongly recommended updates'],
+      'updates.recommendedNotice': [
+        '红色列表插件为强烈推荐更新列表，请务必更新到新版本，确保恢复正常使用。',
+        'Plugins in the red list are strongly recommended for update. Update them to restore normal use.',
+      ],
+      'updates.incompatibleNoUpdate': [
+        '暂未查到适用于当前 DSH 的更新版本，请卸载该插件或等待作者发布兼容版本。',
+        'No compatible update is available for this DSH version yet. Uninstall it or wait for a compatible release.',
+      ],
+      'updates.candidateIncompatible': [
+        '最新版本仍声明不兼容当前 DSH，更新前请确认兼容性。',
+        'The latest version still declares incompatibility with this DSH version.',
+      ],
 
       'channels.title': ['源与通道', 'Sources & channels'],
       'channels.subtitle': [
@@ -599,6 +622,31 @@ window.__ModuleLoader__.load({
       ],
       'about.remindLater': ['稍后提醒', 'Remind me later'],
       'about.skipVersion': ['跳过该版本', 'Skip this version'],
+      'force.title': ['检测到强制更新，更新包为：{version}', 'Mandatory update detected: {version}'],
+      'force.emergencyTitle': ['紧急使用确认', 'Emergency use confirmation'],
+      'force.needEmergency': ['我需要紧急使用', 'I need emergency access'],
+      'force.confirmText': [
+        '如果你需要紧急使用本插件，请点击是，我们为你提供30分钟的使用时间，一旦紧急时间结束，将无法使用本插件，必须更新后才可继续使用。',
+        'If you need emergency access to this plugin, click Yes. You will get 30 minutes of access. When it ends, the plugin cannot be used again until you update.',
+      ],
+      'force.yes': ['是', 'Yes'],
+      'force.no': ['否', 'No'],
+      'force.waiting': ['请等待 {seconds} 秒', 'Please wait {seconds}s'],
+      'force.ready': ['是', 'Yes'],
+      'force.emergencyNotice': ['紧急使用剩余时间：{time}', 'Emergency access remaining: {time}'],
+      'force.tampered': [
+        '校验异常，紧急使用已失效，请完成更新后再继续使用。',
+        'Verification failed. Emergency access is unavailable until you update.',
+      ],
+      'force.expired': [
+        '紧急使用时间已结束，请完成更新后再继续使用。',
+        'Emergency access has ended. Update before continuing.',
+      ],
+      'force.ntpUnavailable': [
+        '无法获取可信时间，请检查网络后重试。',
+        'Could not obtain trusted time. Check your network and try again.',
+      ],
+      'force.emergencyActiveTitle': ['紧急使用中', 'Emergency access active'],
       'about.permissionsTitle': ['使用的权限与用途', 'Permissions and their purpose'],
       'about.permissionSlots': ['侧栏入口 / 主面板 / 浮层：提供管理界面与提示。', 'Sidebar entry / main panel / overlay: provides the UI and notices.'],
       'about.permissionPluginManager': ['插件管理 API：枚举、启停、重载、安装、卸载。', 'Plugin manager API: list, enable/disable, reload, install, uninstall.'],
@@ -777,6 +825,10 @@ window.__ModuleLoader__.load({
       sourceCheckClear: () => request('/source-check/clear', {}),
       customSourceAction: (body) => request('/custom-sources/action', body),
       selfUpdateCheck: () => request('/self-update/check'),
+      forceState: () => request('/force/state'),
+      forceCheck: () => request('/force/check', {}),
+      forceEmergencyChallenge: () => request('/force/emergency/challenge', {}),
+      forceEmergencyStart: (body) => request('/force/emergency/start', body),
       backupExport: (body) => request('/backup/export', body),
       backupImport: (body) => request('/backup/import', body),
       backupVerify: (body) => request('/backup/verify', body),
@@ -858,6 +910,7 @@ window.__ModuleLoader__.load({
 .ph-name-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ph-desc{color:var(--dsw-alias-label-secondary);font-size:11.8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
 .ph-hover{display:flex;align-items:center;gap:3px;flex-wrap:wrap;opacity:0;transition:opacity .12s;margin-top:4px}
+.ph-hover--always{opacity:1}
 .ph-card:hover .ph-hover,.ph-card:focus-within .ph-hover,.ph-row:hover .ph-hover,.ph-row:focus-within .ph-hover{opacity:1}
 .ph-rows{display:flex;flex-direction:column;gap:2px}
 .ph-row{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:10px;border:1px solid transparent;min-width:0}
@@ -900,6 +953,8 @@ window.__ModuleLoader__.load({
 .ph-file--bad{color:var(--dsw-alias-state-error-primary)}
 .ph-file--warn{color:var(--dsw-alias-state-warn-primary)}
 .ph-update{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:11px 13px;border-radius:11px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);flex-wrap:wrap}
+.ph-update--normal{border-color:var(--dsw-alias-border-l2)}
+.ph-update--recommended{border-color:var(--dsw-alias-state-error-primary);box-shadow:0 0 0 1px color-mix(in srgb,var(--dsw-alias-state-error-primary) 35%,transparent)}
 .ph-arrow{color:var(--dsw-alias-label-tertiary);font-size:12px}
 .ph-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .ph-switch{width:34px;height:19px;border-radius:999px;border:1px solid var(--dsw-alias-border-l3);background:var(--dsw-alias-bg-base);position:relative;cursor:pointer;padding:0;flex:0 0 auto;transition:background .14s,border-color .14s}
@@ -995,6 +1050,13 @@ window.__ModuleLoader__.load({
 .ph-self-update-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;width:100%;margin-top:2px}
 .ph-self-update-link{font-size:12px;color:var(--dsw-alias-brand-primary);text-decoration:none;margin-right:auto}
 .ph-self-update-link:hover{text-decoration:underline}
+.ph-force-gate{z-index:2147483700;background:var(--dsw-alias-bg-mask-3);backdrop-filter:blur(2px)}
+.ph-force-card{border:2px solid var(--dsw-alias-state-error-primary)}
+.ph-force-card .ph-self-update-title{color:var(--dsw-alias-state-error-primary)}
+.ph-force-badge{position:fixed;right:18px;top:18px;z-index:2147483700;display:flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;border:1px solid var(--dsw-alias-state-warn-primary);background:var(--dsw-alias-bg-overlay);color:var(--dsw-alias-label-primary);font-size:12.5px;box-shadow:var(--dsw-elevation-prominent);pointer-events:none;user-select:none}
+.ph-force-confirm{display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:11px;border:1px solid var(--dsw-alias-state-error-primary);background:var(--dsw-alias-bg-layer-1)}
+.ph-force-confirm-text{font-size:13px;line-height:1.7;color:var(--dsw-alias-label-primary)}
+.ph-force-error{font-size:12px;line-height:1.6;color:var(--dsw-alias-state-error-primary)}
 .ph-about-block{border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-1);overflow:hidden}
 .ph-about-block-head{display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;background:transparent;border:0;color:inherit;font:inherit;cursor:pointer;text-align:left}
 .ph-about-block-head:hover{background:var(--dsw-alias-bg-layer-2)}
@@ -1516,8 +1578,8 @@ window.__ModuleLoader__.load({
       prefs: null,
       listeners: new Set(),
     };
-    let selfUpdateLaunchChecked = false;
     let selfUpdatePending = null;
+    let selfUpdateEntryAt = 0;
 
     function setSelfUpdate(patch) {
       Object.assign(selfUpdateStore, patch);
@@ -1598,6 +1660,95 @@ window.__ModuleLoader__.load({
         selfUpdatePending = null;
       });
       return selfUpdatePending;
+    }
+
+    /**
+     * 用户点击插件管理器入口时触发自动检查；发现更新直接打开全局弹窗，
+     * 不依赖用户停留在插件管理器页面。2 秒节流避免入口重复触发并发请求。
+     */
+    function triggerSelfUpdateCheckOnEntry() {
+      const prefs = readSelfUpdatePrefs();
+      if (prefs.frequency === 'off') return;
+      if (prefs.frequency !== 'open' && !selfUpdateDue(prefs)) return;
+      const now = Date.now();
+      if (now - selfUpdateEntryAt < 2000) return;
+      selfUpdateEntryAt = now;
+      runSelfUpdateCheck()
+        .then((info) => {
+          if (!info || info.error || !info.available) return;
+          if (forceStore.state?.lock) return;
+          const current = readSelfUpdatePrefs();
+          if (info.latest === current.skippedVersion) return;
+          if (Date.now() < (current.remindAfter ?? 0)) return;
+          if (selfUpdateStore.dialog) return;
+          setSelfUpdate({ dialog: info });
+        })
+        .catch(() => {
+          /* 自动检查失败不打扰；关于页的手动检查会给出明确错误 */
+        });
+    }
+
+    // ── 强制更新全局状态与入口检查 ──────────────────────────────────────────
+    const forceStore = {
+      state: null,
+      pending: null,
+      listeners: new Set(),
+    };
+    let forceCheckAt = 0;
+    let forceStatePending = null;
+
+    function setForceStore(patch) {
+      Object.assign(forceStore, patch);
+      for (const listener of [...forceStore.listeners]) listener();
+    }
+
+    function useForceState() {
+      const [, bump] = useState(0);
+      useEffect(() => {
+        const listener = () => bump((value) => value + 1);
+        forceStore.listeners.add(listener);
+        return () => forceStore.listeners.delete(listener);
+      }, []);
+      return forceStore;
+    }
+
+    async function refreshForceState() {
+      if (forceStatePending) return forceStatePending;
+      if (typeof api.forceState !== 'function') return null;
+      forceStatePending = api
+        .forceState()
+        .then((next) => {
+          if (next) setForceStore({ state: next });
+          return next;
+        })
+        .finally(() => {
+          forceStatePending = null;
+        });
+      return forceStatePending;
+    }
+
+    async function runForceCheck() {
+      if (forceStore.pending) return forceStore.pending;
+      if (typeof api.forceCheck !== 'function') return null;
+      forceStore.pending = api
+        .forceCheck()
+        .then((next) => {
+          if (next) setForceStore({ state: next });
+          return next;
+        })
+        .catch(() => null)
+        .finally(() => {
+          forceStore.pending = null;
+        });
+      return forceStore.pending;
+    }
+
+    /** 进入插件管理器时触发；宿主侧还有节流，避免高频访问 GitHub API。 */
+    function triggerForceCheckOnEntry() {
+      const now = Date.now();
+      if (now - forceCheckAt < 2000) return;
+      forceCheckAt = now;
+      void runForceCheck();
     }
 
     /** 有可用更新时在插件页面顶部显示一行入口，点击打开更新对话框。 */
@@ -1741,6 +1892,12 @@ window.__ModuleLoader__.load({
       const { t, snapshot, reload, loading, refreshing, error } = useHub();
       const [tab, setTab] = useState('manage');
       const [detailName, setDetailName] = useState(null);
+      const [updateCheckToken, setUpdateCheckToken] = useState(0);
+      const goUpdatesAndCheck = () => {
+        setDetailName(null);
+        setTab('updates');
+        setUpdateCheckToken((value) => value + 1);
+      };
 
       // 插件被卸载后详情页要自动退回列表（不能在渲染期 setState）
       useEffect(() => {
@@ -1763,8 +1920,8 @@ window.__ModuleLoader__.load({
       const content = pending
         ? null
         : detailPlugin
-          ? h(PluginDetail, { plugin: detailPlugin, onBack: () => setDetailName(null) })
-          : renderTab(tab, { onOpenDetail: setDetailName });
+          ? h(PluginDetail, { plugin: detailPlugin, onBack: () => setDetailName(null), onGoUpdates: goUpdatesAndCheck })
+          : renderTab(tab, { onOpenDetail: setDetailName, onGoUpdates: goUpdatesAndCheck, autoCheckToken: updateCheckToken });
 
       const body = h(
         'div',
@@ -1968,30 +2125,268 @@ window.__ModuleLoader__.load({
     }
 
     /**
+     * 强制更新全局门禁：强制状态且未处于紧急使用时，全屏覆盖且没有任何关闭入口。
+     * 复制命令只给反馈，不会关闭弹窗。
+     */
+    function ForceUpdateGate({ t }) {
+      const force = useForceState();
+      const state = force.state;
+      const [confirming, setConfirming] = useState(false);
+      const [challengeId, setChallengeId] = useState(null);
+      const [seconds, setSeconds] = useState(15);
+      const [busy, setBusy] = useState(false);
+      const [error, setError] = useState(null);
+      const lock = Boolean(state?.lock);
+      const emergencyActive = Boolean(state?.emergencyActive);
+
+      useEffect(() => {
+        void refreshForceState().catch(() => {});
+      }, []);
+
+      useEffect(() => {
+        if (!state) return;
+        if (!lock && !emergencyActive) return;
+        const timer = setInterval(() => {
+          void refreshForceState().catch(() => {});
+        }, 2000);
+        return () => clearInterval(timer);
+      }, [lock, emergencyActive]);
+
+      useEffect(() => {
+        if (!confirming || !challengeId || seconds <= 0) return;
+        const timer = setTimeout(() => setSeconds((value) => Math.max(0, value - 1)), 1000);
+        return () => clearTimeout(timer);
+      }, [confirming, challengeId, seconds]);
+
+      const beginEmergency = async () => {
+        setError(null);
+        try {
+          const result = await api.forceEmergencyChallenge();
+          setChallengeId(result.challengeId);
+          setSeconds(Math.max(0, Math.ceil((result.waitMs ?? 15000) / 1000)));
+          setConfirming(true);
+        } catch (failure) {
+          setError(failure.message);
+        }
+      };
+
+      const cancelConfirm = () => {
+        setConfirming(false);
+        setChallengeId(null);
+        setError(null);
+      };
+
+      const confirmYes = async () => {
+        if (busy || seconds > 0 || !challengeId) return;
+        setBusy(true);
+        setError(null);
+        try {
+          const next = await api.forceEmergencyStart({ challengeId });
+          if (next) setForceStore({ state: next });
+          setConfirming(false);
+          setChallengeId(null);
+        } catch (failure) {
+          setError(failure.message);
+          if (failure.code !== 'challenge-wait') {
+            setConfirming(false);
+            setChallengeId(null);
+            void refreshForceState().catch(() => {});
+          } else {
+            const remaining = /(\d+)\s*秒/.exec(failure.message || '');
+            if (remaining) setSeconds(Number(remaining[1]));
+          }
+        } finally {
+          setBusy(false);
+        }
+      };
+
+      const copy = async () => {
+        if (!state?.installCommand) return;
+        const ok = await copyText(state.installCommand);
+        pushToast(t(ok ? 'about.copied' : 'about.copyFailed'), ok ? 'ok' : 'bad');
+        // 强制弹窗不提供关闭，复制成功也不改变任何门禁状态
+      };
+
+      if (!state) return null;
+      if (emergencyActive) {
+        return h(
+          'div',
+          { className: 'ph-force-badge', role: 'status', 'aria-live': 'polite' },
+          h(Icon, { name: 'shieldCheck', size: 14 }),
+          h('span', null, t('force.emergencyNotice', { time: formatRemaining(state.emergencyRemainingMs) })),
+        );
+      }
+      if (!lock) return null;
+
+      const version = state.forceVersion || '—';
+      const statusNotice = state.tampered
+        ? h(Notice, { tone: 'bad', icon: 'alert' }, t('force.tampered'))
+        : state.emergencyUsed
+          ? h(Notice, { tone: 'warn', icon: 'alert' }, t('force.expired'))
+          : state.code === 'ntp-unavailable'
+            ? h(Notice, { tone: 'warn', icon: 'alert' }, t('force.ntpUnavailable'))
+            : null;
+      const message = error || state.error;
+
+      return h(
+        'div',
+        {
+          className: 'ph-self-update-gate ph-force-gate',
+          role: 'dialog',
+          'aria-modal': 'true',
+          'aria-label': t('force.title', { version }),
+        },
+        h(
+          'div',
+          { className: 'ph-self-update-card ph-force-card' },
+          h(
+            'div',
+            { className: 'ph-self-update-head' },
+            h('div', { className: 'ph-self-update-icon' }, h(Icon, { name: 'shieldAlert', size: 24 })),
+            h(
+              'div',
+              null,
+              h('div', { className: 'ph-self-update-title' }, t('force.title', { version })),
+              h(
+                'div',
+                { className: 'ph-self-update-meta' },
+                `${t('about.currentVersion', { v: state.current })} · ${t('about.latestVersion', { v: version })}`,
+              ),
+            ),
+          ),
+          h('div', { className: 'ph-section-title' }, t('about.updateStepsTitle')),
+          h(
+            'ol',
+            { className: 'ph-self-update-steps' },
+            [1, 2, 3, 4].map((step) => h('li', { key: step }, t(`about.updateStep${step}`))),
+          ),
+          state.installCommand
+            ? h(
+                Fragment,
+                null,
+                h('div', { className: 'ph-faint' }, t('about.commandLabel')),
+                h('pre', { className: 'ph-self-update-command', tabIndex: 0 }, state.installCommand),
+              )
+            : h(
+                Notice,
+                { tone: 'warn', icon: 'alert' },
+                t('about.noAsset', { name: state.assetName || `dsh-plugin-custodian-${version}.tgz` }),
+              ),
+          statusNotice,
+          confirming && challengeId
+            ? h(
+                'div',
+                { className: 'ph-force-confirm' },
+                h('div', { className: 'ph-force-confirm-text' }, t('force.confirmText')),
+                message ? h('div', { className: 'ph-force-error' }, message) : null,
+                h(
+                  'div',
+                  { className: 'ph-self-update-actions' },
+                  h(Button, { variant: 'ghost', disabled: busy, onClick: cancelConfirm }, t('force.no')),
+                  h(
+                    Button,
+                    { variant: 'primary', icon: 'shieldAlert', disabled: busy || seconds > 0, onClick: confirmYes },
+                    seconds > 0 ? t('force.waiting', { seconds }) : t('force.yes'),
+                  ),
+                ),
+              )
+            : null,
+          !state.tampered && !state.emergencyUsed && !(confirming && challengeId)
+            ? h(
+                'div',
+                { className: 'ph-self-update-actions' },
+                h(
+                  Button,
+                  { variant: 'ghost', icon: 'shieldAlert', disabled: busy, onClick: beginEmergency },
+                  t('force.needEmergency'),
+                ),
+              )
+            : null,
+          !confirming && message ? h('div', { className: 'ph-force-error' }, message) : null,
+          h(
+            'div',
+            { className: 'ph-self-update-actions' },
+            h(
+              'a',
+              {
+                href: state.releaseUrl,
+                target: '_blank',
+                rel: 'noreferrer',
+                className: 'ph-self-update-link',
+              },
+              t('about.openRelease'),
+            ),
+            h(
+              Button,
+              { variant: 'primary', icon: 'copy', disabled: !state.installCommand, onClick: copy },
+              t('about.copyCommand'),
+            ),
+          ),
+        ),
+      );
+    }
+
+    function formatRemaining(ms) {
+      const total = Math.max(0, Math.ceil(Number(ms || 0) / 1000));
+      const minutes = Math.floor(total / 60);
+      const rest = total % 60;
+      return `${String(minutes).padStart(2, '0')}:${String(rest).padStart(2, '0')}`;
+    }
+
+    /**
      * shell.overlay 的入口：Toast 与自身更新弹窗。
      * 必须 portal——它们是全屏层，留在应用根里会被其它面板盖住。
      */
     function OverlayHost({ t }) {
-      // 默认每次打开 DSH 检查一次；频率选择“关闭/每周/每月”时按偏好决定。
-      useEffect(() => {
-        if (selfUpdateLaunchChecked) return;
-        const prefs = readSelfUpdatePrefs();
-        if (!selfUpdateDue(prefs)) return;
-        selfUpdateLaunchChecked = true;
-        runSelfUpdateCheck().catch(() => {
-          /* 自动检查失败不打扰；关于页的手动检查会给出明确错误 */
-        });
-      }, []);
-      const node = h(Fragment, null, h(ToastLayer), h(SelfUpdateDialog, { t }));
+      const force = useForceState();
+      const locked = Boolean(force.state?.lock);
+      const node = h(
+        Fragment,
+        null,
+        h(ToastLayer),
+        h(ForceUpdateGate, { t }),
+        locked ? null : h(SelfUpdateDialog, { t }),
+      );
       if (createPortal && typeof document !== 'undefined' && document.body) return createPortal(node, document.body);
       return node;
     }
 
     /** 左侧栏入口的主面板：界面直接渲染在主区域。 */
     function CustodianPanel({ ctx, t }) {
+      const rootRef = useRef(null);
+      useEffect(() => {
+        triggerSelfUpdateCheckOnEntry();
+        triggerForceCheckOnEntry();
+        let visible = true;
+        const checkVisibility = () => {
+          const node = rootRef.current;
+          if (!node || !node.isConnected) return;
+          const rect = node.getBoundingClientRect?.();
+          const shown =
+            node.offsetParent !== null &&
+            (rect ? rect.width > 0 && rect.height > 0 : true);
+          if (shown && !visible) {
+            visible = true;
+            triggerSelfUpdateCheckOnEntry();
+            triggerForceCheckOnEntry();
+          } else if (!shown) {
+            visible = false;
+          }
+        };
+        const observer =
+          typeof ResizeObserver !== 'undefined' && rootRef.current
+            ? new ResizeObserver(checkVisibility)
+            : null;
+        observer?.observe(rootRef.current);
+        const timer = setInterval(checkVisibility, 700);
+        return () => {
+          observer?.disconnect();
+          clearInterval(timer);
+        };
+      }, []);
       return h(
         'div',
-        { className: 'ph-page' },
+        { className: 'ph-page', ref: rootRef },
         h(
           'div',
           { className: 'ph-page-body' },
@@ -2086,7 +2481,7 @@ window.__ModuleLoader__.load({
       return null;
     }
 
-    function ManageTab({ onOpenDetail }) {
+    function ManageTab({ onOpenDetail, onGoUpdates }) {
       const { t, snapshot, setSnapshot, reload, toast, jobs, api } = useHub();
       const plugins = snapshot.plugins;
       const groups = snapshot.groups;
@@ -2585,10 +2980,11 @@ window.__ModuleLoader__.load({
       const renderPlugin = (plugin) => {
         const selected = batch.includes(plugin.name);
         const note = snapshot.notes[plugin.name];
+        const incompatible = isIncompatiblePlugin(plugin);
         const actions = h(
           'div',
-          { className: 'ph-hover' },
-          h(Button, { size: 'sm', icon: 'power', disabled: plugin.enabled, onClick: () => runToggle([plugin.name], true) }, t('action.enable')),
+          { className: `ph-hover${incompatible ? ' ph-hover--always' : ''}` },
+          h(Button, { size: 'sm', icon: 'power', disabled: plugin.enabled || incompatible, onClick: () => runToggle([plugin.name], true) }, t('action.enable')),
           h(
             Button,
             { size: 'sm', icon: 'sliders', disabled: !plugin.enabled, onClick: () => onOpenDetail(plugin.name) },
@@ -2596,6 +2992,9 @@ window.__ModuleLoader__.load({
           ),
           h(Button, { size: 'sm', icon: 'power', disabled: !plugin.enabled, onClick: () => runToggle([plugin.name], false) }, t('action.disable')),
           h(Button, { size: 'sm', icon: 'rotate', onClick: () => runReload([plugin.name]) }, t('action.reload')),
+          incompatible
+            ? h(Button, { size: 'sm', icon: 'refresh', variant: 'primary', onClick: onGoUpdates }, t('manage.upgradePlugin'))
+            : null,
           h(Button, { size: 'sm', icon: 'trash', variant: 'danger', onClick: () => setUninstalling([plugin.name]) }, t('action.uninstall')),
           h(Button, { size: 'sm', icon: 'move', onClick: () => setMoving([plugin.name]) }, t('action.move')),
         );
@@ -2607,6 +3006,18 @@ window.__ModuleLoader__.load({
             'div',
             { className: 'ph-name' },
             h('span', { className: 'ph-name-text' }, pickText(plugin.title, plugin.name)),
+            incompatible
+              ? h(
+                  'span',
+                  {
+                    className: 'ph-chip ph-chip--bad',
+                    title: t('manage.incompatibleTip'),
+                    'aria-label': t('manage.incompatibleTip'),
+                    style: { fontSize: '12px', padding: '0 5px' },
+                  },
+                  '⚠',
+                )
+              : null,
             plugin.version ? h('span', { className: 'ph-chip' }, plugin.version) : null,
             plugin.enabled ? null : h('span', { className: 'ph-chip ph-chip--warn' }, t('common.stopped')),
           ),
@@ -3357,8 +3768,9 @@ window.__ModuleLoader__.load({
     }
 
     /** 插件详情页：图标 / 名称 / 介绍 / 组件管理 / 备注。 */
-    function PluginDetail({ plugin, onBack }) {
+    function PluginDetail({ plugin, onBack, onGoUpdates }) {
       const { t, snapshot, reload, toast, api, ctx } = useHub();
+      const incompatible = isIncompatiblePlugin(plugin);
       const [noteOpen, setNoteOpen] = useState(false);
       const [note, setNote] = useState(snapshot.notes[plugin.name] ?? '');
       const [noteError, setNoteError] = useState(null);
@@ -3371,6 +3783,7 @@ window.__ModuleLoader__.load({
       // 自己的设置页就是当前这一页，不必再"跳"一次
       const nativeSection = plugin.name === snapshot.self?.name ? null : nativeTargetOf(ctx, plugin);
       const openConfig = () => {
+        if (incompatible) return;
         if (!nativeSection) return;
         if (!openNativeSection(ctx, nativeSection)) {
           toast(t('detail.openConfigFailed'), 'bad');
@@ -3444,7 +3857,7 @@ window.__ModuleLoader__.load({
             'div',
             { className: 'ph-toolbar-right' },
             nativeSection
-              ? h(Button, { variant: 'primary', icon: 'arrowUpRight', onClick: openConfig }, t('detail.openConfig'))
+              ? h(Button, { variant: 'primary', icon: 'arrowUpRight', disabled: incompatible, title: incompatible ? t('manage.incompatibleTip') : undefined, onClick: openConfig }, t('detail.openConfig'))
               : null,
             h(Button, { icon: 'pencil', on: noteOpen, onClick: () => setNoteOpen((value) => !value) }, t('action.note')),
           ),
@@ -3461,6 +3874,9 @@ window.__ModuleLoader__.load({
               { className: 'ph-name', style: { fontSize: 16 } },
               h('span', { className: 'ph-name-text' }, pickText(plugin.title, plugin.name)),
               plugin.version ? h('span', { className: 'ph-chip' }, `v${plugin.version}`) : null,
+              incompatible
+                ? h('span', { className: 'ph-chip ph-chip--bad', title: t('manage.incompatibleTip'), 'aria-label': t('manage.incompatibleTip') }, '⚠')
+                : null,
               h('span', { className: `ph-chip${plugin.enabled ? ' ph-chip--ok' : ' ph-chip--warn'}` }, plugin.enabled ? t('detail.enabled') : t('detail.disabled')),
               savedNote
                 ? h(
@@ -3475,6 +3891,22 @@ window.__ModuleLoader__.load({
             h('div', { className: 'ph-sub', style: { maxWidth: '70ch' } }, pickText(plugin.description, '')),
           ),
         ),
+        incompatible
+          ? h(
+              Notice,
+              { tone: 'bad', icon: 'alert' },
+              h(
+                'div',
+                { style: { display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'flex-start' } },
+                h('span', null, t('manage.incompatibleTip')),
+                h(
+                  Button,
+                  { size: 'sm', icon: 'refresh', variant: 'primary', onClick: onGoUpdates },
+                  t('manage.upgradePlugin'),
+                ),
+              ),
+            )
+          : null,
         noteOpen
           ? h(
               'div',
@@ -4891,10 +5323,11 @@ window.__ModuleLoader__.load({
       );
     }
 
-    function UpdatesTab() {
+    function UpdatesTab({ autoCheckToken = 0 } = {}) {
       const { t, snapshot, reload, toast, jobs, api } = useHub();
       const [data, setData] = useState(null);
       const [ignoredOpen, setIgnoredOpen] = useState(false);
+      const autoCheckRef = useRef(0);
 
       const check = async () => {
         setData(null);
@@ -4906,6 +5339,12 @@ window.__ModuleLoader__.load({
           else toast(t('updates.none'), 'ok');
         }
       };
+
+      useEffect(() => {
+        if (!autoCheckToken || autoCheckRef.current === autoCheckToken) return;
+        autoCheckRef.current = autoCheckToken;
+        void check();
+      }, [autoCheckToken]);
 
       const apply = async (names) => {
         await jobs.run(() => api.updatesApply({ names }), {
@@ -4944,6 +5383,61 @@ window.__ModuleLoader__.load({
       const ignoredCustomCount = snapshot.plugins.filter((plugin) =>
         ignoredCustomNames.includes(plugin.name),
       ).length;
+      const incompatiblePlugins = snapshot.plugins.filter(isIncompatiblePlugin);
+      const incompatibleNames = new Set(incompatiblePlugins.map((plugin) => plugin.name));
+      const recommendedItems = items.filter((item) => incompatibleNames.has(item.name));
+      const normalItems = items.filter((item) => !incompatibleNames.has(item.name));
+      const incompatibleWithoutUpdate = incompatiblePlugins.filter(
+        (plugin) => !items.some((item) => item.name === plugin.name),
+      );
+      const applyableItems = items.filter((item) => item.dshCompatible !== false);
+
+      const renderUpdateItem = (item, recommended) =>
+        h(
+          'div',
+          {
+            key: item.name,
+            className: `ph-update ${recommended ? 'ph-update--recommended' : 'ph-update--normal'}`,
+          },
+          h(
+            'div',
+            { style: { minWidth: 0, flex: 1 } },
+            h('div', { className: 'ph-name' }, h('span', { className: 'ph-name-text' }, pickText(item.title, item.name))),
+            h(
+              'div',
+              { className: 'ph-faint' },
+              `${t('updates.local')} ${item.localVersion ?? '—'}`,
+              h('span', { className: 'ph-arrow' }, '  →  '),
+              `${t('updates.latest')} ${item.latestVersion}`,
+            ),
+            h(
+              'div',
+              { className: 'ph-faint' },
+              item.dshRange ? t('updates.dshSupport', { v: item.latestVersion, range: item.dshRange }) : t('updates.dshUnknown', { v: item.latestVersion }),
+            ),
+            item.note ? h('div', { className: 'ph-error' }, `注：${item.note}`) : null,
+            item.dshCompatible === false
+              ? h('div', { className: 'ph-error' }, t('updates.candidateIncompatible'))
+              : null,
+          ),
+          h(
+            'div',
+            { className: 'ph-actions' },
+            h(
+              Button,
+              {
+                variant: 'primary',
+                size: 'sm',
+                icon: 'download',
+                disabled: item.dshCompatible === false,
+                onClick: () => apply([item.name]),
+              },
+              t('updates.update'),
+            ),
+            h(Button, { size: 'sm', variant: 'ghost', onClick: () => ignore(item.name, item.latestVersion, 'once') }, t('updates.ignoreOnce')),
+            h(Button, { size: 'sm', variant: 'ghost', onClick: () => ignore(item.name, item.latestVersion, 'forever') }, t('updates.ignoreForever')),
+          ),
+        );
 
       return h(
         Fragment,
@@ -4967,43 +5461,41 @@ window.__ModuleLoader__.load({
                 h('span', { className: 'ph-faint' }, `${items.length} ${t('common.plugins')}`),
                 data.upToDate?.length ? h('span', { className: 'ph-chip' }, t('updates.upToDate', { n: data.upToDate.length })) : null,
                 data.errors?.length ? h('span', { className: 'ph-chip ph-chip--bad' }, t('updates.errors', { n: data.errors.length })) : null,
-                items.length
-                  ? h(Button, { variant: 'primary', icon: 'download', style: { marginLeft: 'auto' }, onClick: () => apply(items.map((item) => item.name)) }, t('updates.all'))
+                applyableItems.length
+                  ? h(Button, { variant: 'primary', icon: 'download', style: { marginLeft: 'auto' }, onClick: () => apply(applyableItems.map((item) => item.name)) }, t('updates.all'))
                   : null,
               ),
-              items.length
-                ? items.map((item) =>
+              recommendedItems.length || incompatibleWithoutUpdate.length
+                ? h(
+                    'div',
+                    { className: 'ph-section' },
                     h(
                       'div',
-                      { key: item.name, className: 'ph-update' },
+                      { className: 'ph-section-title' },
+                      t('updates.recommendedTitle'),
+                      h('span', { className: 'ph-chip ph-chip--bad' }, `${recommendedItems.length + incompatibleWithoutUpdate.length}`),
+                    ),
+                    h(Notice, { tone: 'bad', icon: 'alert' }, t('updates.recommendedNotice')),
+                    recommendedItems.map((item) => renderUpdateItem(item, true)),
+                    incompatibleWithoutUpdate.map((plugin) =>
                       h(
                         'div',
-                        { style: { minWidth: 0, flex: 1 } },
-                        h('div', { className: 'ph-name' }, h('span', { className: 'ph-name-text' }, pickText(item.title, item.name))),
+                        { key: plugin.name, className: 'ph-update ph-update--recommended' },
                         h(
                           'div',
-                          { className: 'ph-faint' },
-                          `${t('updates.local')} ${item.localVersion ?? '—'}`,
-                          h('span', { className: 'ph-arrow' }, '  →  '),
-                          `${t('updates.latest')} ${item.latestVersion}`,
+                          { style: { minWidth: 0, flex: 1 } },
+                          h('div', { className: 'ph-name' }, h('span', { className: 'ph-name-text' }, pickText(plugin.title, plugin.name))),
+                          h('div', { className: 'ph-faint' }, t('updates.incompatibleNoUpdate')),
                         ),
-                        h(
-                          'div',
-                          { className: 'ph-faint' },
-                          item.dshRange ? t('updates.dshSupport', { v: item.latestVersion, range: item.dshRange }) : t('updates.dshUnknown', { v: item.latestVersion }),
-                        ),
-                        item.note ? h('div', { className: 'ph-error' }, `注：${item.note}`) : null,
-                      ),
-                      h(
-                        'div',
-                        { className: 'ph-actions' },
-                        h(Button, { variant: 'primary', size: 'sm', icon: 'download', onClick: () => apply([item.name]) }, t('updates.update')),
-                        h(Button, { size: 'sm', variant: 'ghost', onClick: () => ignore(item.name, item.latestVersion, 'once') }, t('updates.ignoreOnce')),
-                        h(Button, { size: 'sm', variant: 'ghost', onClick: () => ignore(item.name, item.latestVersion, 'forever') }, t('updates.ignoreForever')),
                       ),
                     ),
                   )
-                : h(Empty, null, t('updates.none')),
+                : null,
+              normalItems.length
+                ? normalItems.map((item) => renderUpdateItem(item, false))
+                : !recommendedItems.length && !incompatibleWithoutUpdate.length
+                  ? h(Empty, null, t('updates.none'))
+                  : null,
               data.errors?.length
                 ? h(
                     'div',
@@ -6710,6 +7202,9 @@ ${list}
         SelfUpdateDialog,
         SelfUpdateBanner,
         selfUpdateStore,
+        ForceUpdateGate,
+        forceStore,
+        formatRemaining,
         SourceCheckView,
         otherSource,
         formatSavedDate,

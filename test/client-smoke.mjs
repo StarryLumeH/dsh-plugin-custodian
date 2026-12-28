@@ -380,7 +380,9 @@ function findHostNodes(node, predicate, out = []) {
     return out;
   }
   if (typeof node.type === 'function') {
-    findHostNodes(node.type(node.props ?? {}), predicate, out);
+    const isClass = node.type.prototype && typeof node.type.prototype.render === 'function';
+    const output = isClass ? new node.type(node.props ?? {}).render() : node.type(node.props ?? {});
+    findHostNodes(output, predicate, out);
     return out;
   }
   if (predicate(node)) out.push(node);
@@ -663,6 +665,119 @@ const sourceModalText = collectText(
 ).join('\n');
 assert.ok(sourceModalText.includes('dsh-pet'), '添加自定义源弹窗必须显示目标插件');
 assert.ok(sourceModalText.includes('sourceCheck.sourceUrlLabel'), '弹窗必须包含自定义源地址输入');
+
+// ── 不兼容插件：红色 ⚠、提示与升级按钮 ────────────────────────────────────
+{
+  const incompatibleSnapshot = {
+    ...snapshot,
+    plugins: snapshot.plugins.map((plugin) => ({
+      ...plugin,
+      enabled: false,
+      error: {
+        code: 'incompatible-version',
+        incompatible: [{ name: plugin.name, requirements: { 'engines.dsh': '^0.3.0' } }],
+      },
+      incompatible: [{ name: plugin.name }],
+    })),
+  };
+  tabOverride = 'manage';
+  currentHub = {
+    ctx: { get: () => undefined },
+    t: tStub,
+    snapshot: incompatibleSnapshot,
+    setSnapshot: () => {},
+    reload: noopAsync,
+    toast: () => {},
+    jobs: { run: noopAsync, job: null, busy: false },
+    api: apiStub,
+    loading: false,
+    error: null,
+  };
+  const tree = mainPanel.component();
+  const warning = findHostNodes(tree, (node) => node.props?.title === 'manage.incompatibleTip');
+  assert.ok(warning.length > 0, '不兼容插件必须显示带提示文案的标记');
+  const warningChip = findHostNodes(
+    tree,
+    (node) => node.props?.className?.includes?.('ph-chip--bad') && collectText(node).includes('⚠'),
+  );
+  assert.ok(warningChip.length > 0, '不兼容插件必须显示红色 ⚠');
+  const upgradeButton = findHostNodes(
+    tree,
+    (node) =>
+      node.type === 'button' &&
+      collectText(node).join('').includes('manage.upgradePlugin'),
+  );
+  assert.ok(upgradeButton.length > 0, '不兼容插件必须提供升级按钮');
+  currentHub = null;
+}
+
+// ── 强制更新全局弹窗：无关闭/忽略/跳过，复制不关闭 ───────────────────────
+{
+  assert.equal(internals.formatRemaining(1_800_000), '30:00');
+  assert.equal(internals.formatRemaining(0), '00:00');
+  internals.forceStore.state = {
+    force: 1,
+    lock: true,
+    forceVersion: '0.2.0-force.1',
+    current: '0.1.9',
+    emergencyActive: false,
+    emergencyUsed: false,
+    emergencyRemainingMs: 0,
+    tampered: 0,
+    installCommand: "dsh plugin --profile desktop add 'https://github.com/StarryLumeH/dsh-plugin-custodian/releases/download/v0.2.0-force.1/dsh-plugin-custodian-0.2.0-force.1.tgz'",
+    assetName: 'dsh-plugin-custodian-0.2.0-force.1.tgz',
+    releaseUrl: 'https://github.com/StarryLumeH/dsh-plugin-custodian/releases/tag/v0.2.0-force.1',
+  };
+  const lockNode = internals.ForceUpdateGate({ t: tStub });
+  const lockText = collectText(lockNode).join('\n');
+  assert.ok(lockText.includes('force.title(0.2.0-force.1)'), '强制弹窗必须显示标题与 force 版本');
+  assert.ok(lockText.includes('about.copyCommand'), '强制弹窗必须提供复制命令');
+  assert.ok(lockText.includes('force.needEmergency'), '强制弹窗必须提供「我需要紧急使用」');
+  assert.ok(lockText.includes('about.openRelease'), '强制弹窗必须提供 Release 链接');
+  assert.ok(!lockText.includes('common.close'), '强制弹窗不能有关闭按钮');
+  assert.ok(!lockText.includes('about.remindLater'), '强制弹窗不能有稍后提醒');
+  assert.ok(!lockText.includes('about.skipVersion'), '强制弹窗不能有跳过版本');
+  const closeButtons = findHostNodes(lockNode, (node) => node.props?.className?.includes?.('ph-self-update-close'));
+  assert.equal(closeButtons.length, 0, '强制弹窗不能渲染关闭 X');
+  assert.equal(
+    findHostNodes(lockNode, (node) => node.props?.['aria-label'] === 'common.close').length,
+    0,
+    '强制弹窗不能有带关闭标签的按钮',
+  );
+  // 源码层面确认：确认文案完整，且复制按钮没有调用任何关闭/清除状态的动作
+  assert.ok(
+    source.includes('如果你需要紧急使用本插件，请点击是，我们为你提供30分钟的使用时间，一旦紧急时间结束，将无法使用本插件，必须更新后才可继续使用。'),
+    '必须包含完整的紧急使用确认文案',
+  );
+  const copyBlock = source.slice(source.indexOf('const copy = async () => {', source.indexOf('function ForceUpdateGate')), source.indexOf('if (!state) return null;', source.indexOf('function ForceUpdateGate')));
+  assert.ok(copyBlock.includes('copyText') && !copyBlock.includes('setForceStore') && !copyBlock.includes('dialog'), '强制弹窗复制命令后不能关闭或改变门禁状态');
+
+  // 篡改状态：提示校验异常，隐藏紧急使用入口
+  internals.forceStore.state = { ...internals.forceStore.state, tampered: 1, code: 'force-tampered' };
+  const tamperText = collectText(internals.ForceUpdateGate({ t: tStub })).join('\n');
+  assert.ok(tamperText.includes('force.tampered'));
+  assert.ok(!tamperText.includes('force.needEmergency'), '校验异常时必须隐藏紧急使用入口');
+
+  // 紧急使用中：只显示倒计时徽标，不阻挡页面
+  internals.forceStore.state = {
+    ...internals.forceStore.state,
+    lock: false,
+    tampered: 0,
+    emergencyActive: true,
+    emergencyUsed: true,
+    emergencyRemainingMs: 1_799_000,
+  };
+  const activeNode = internals.ForceUpdateGate({ t: tStub });
+  const activeText = collectText(activeNode).join('\n');
+  assert.ok(activeText.includes('force.emergencyNotice(29:59)'), '紧急使用中必须显示剩余时间');
+  assert.equal(
+    findHostNodes(activeNode, (node) => node.props?.className?.includes?.('ph-force-gate')).length,
+    0,
+    '紧急使用中不得再显示全屏门禁',
+  );
+  internals.forceStore.state = null;
+  internals.selfUpdateStore.dialog = null;
+}
 
 console.log(
   `工厂装配 ok：${declared.size} 条文案，${keys.size} 个在用键，侧栏入口 id=${sidebarEntry.options.id}，` +

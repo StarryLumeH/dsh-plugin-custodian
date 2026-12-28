@@ -36,6 +36,7 @@ const MODULES = {
   'integrity.js': 'domain',
   'updates.js': 'domain',
   'release.js': 'domain',
+  'force-update.js': 'domain',
   'source-check.js': 'domain',
   'update-transaction.js': 'domain',
   'backup.js': 'domain',

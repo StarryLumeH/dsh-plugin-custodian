@@ -13,7 +13,9 @@ import { createReset } from './lib/host/reset.js';
 import { createService } from './lib/host/service.js';
 import { createStore } from './lib/host/store.js';
 import { createRoutes, MOUNT_PATH } from './lib/host/routes.js';
-import { resolveProfileDir } from './lib/host/paths.js';
+import { profileDir, resolveProfileDir } from './lib/host/paths.js';
+import { createForceService } from './lib/host/force-update.js';
+import { basename } from 'node:path';
 
 const require = createRequire(import.meta.url);
 const pkg = require('./package.json');
@@ -39,6 +41,13 @@ export async function apply(ctx) {
   const logger = createLogger({ isEnabled: () => Boolean(store.peek()?.settings.logging) });
   const registry = createRegistry({ ctx, logger });
   const jobs = createJobRegistry({ logger });
+  const force = createForceService({
+    selfVersion: pkg.version,
+    profileName:
+      process.env.DSH_PROFILE?.trim() ||
+      (profileDir() ? basename(profileDir()) : 'desktop'),
+    logger,
+  });
   const reset = createReset({
     store,
     registry,
@@ -53,6 +62,7 @@ export async function apply(ctx) {
     jobs,
     logger,
     reset,
+    force,
     selfName: pkg.name,
     selfVersion: pkg.version,
   });
@@ -60,6 +70,12 @@ export async function apply(ctx) {
 
   // 预热一次状态，让日志开关与首屏都快一拍
   store.get().catch((error) => warn(`状态读取失败：${error.message}`));
+
+  // 强制更新状态的后台恢复与每 2 秒校验；插件卸载时停掉定时器。
+  ctx.effect(() => {
+    const stopForce = force.start();
+    return () => stopForce();
+  }, 'dsh-plugin-custodian: force guard');
 
   const webServer = ctx.get('webServer');
   if (!webServer) {
