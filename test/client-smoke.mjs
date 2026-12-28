@@ -191,13 +191,15 @@ const snapshot = {
   defaultGroupId: 'default',
   assign: { 'dsh-pet': 'g2' },
   notes: {},
-  display: 'card',
   settings: {
     versionChannel: 'https://registry.npmmirror.com',
     downloadChannel: 'https://registry.npmmirror.com',
     integrityChannel: 'https://registry.npmmirror.com',
     logging: false,
     showBuiltin: false,
+    pluginDisplay: 0,
+    groupDisplay: 1,
+    groupExpanded: 1,
   },
   ignored: { once: {}, forever: {} },
   lastUpdateCheckAt: 0,
@@ -262,6 +264,26 @@ for (const tab of TABS) {
 
 currentHub = null;
 assert.deepEqual(failures, [], `以下页签渲染时抛错：\n  ${failures.join('\n  ')}`);
+
+// 文件夹分组视图 / 列表插件视图 / 默认收起分组：同样必须能渲染
+currentHub = {
+  ctx: { get: () => undefined },
+  t: tStub,
+  snapshot: {
+    ...snapshot,
+    settings: { ...snapshot.settings, pluginDisplay: 1, groupDisplay: 0, groupExpanded: 0 },
+  },
+  setSnapshot: () => {},
+  reload: noopAsync,
+  toast: () => {},
+  jobs: { run: noopAsync, job: null, busy: false },
+  api: apiStub,
+  loading: false,
+  error: null,
+};
+tabOverride = 'manage';
+assert.doesNotThrow(() => renderTree(mainPanel.component()), '文件夹分组视图渲染抛错');
+currentHub = null;
 
 // 首次进入（还没有快照）走的骨架屏路径，也必须能渲染
 currentHub = {

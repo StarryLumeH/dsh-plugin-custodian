@@ -75,7 +75,7 @@ DSH 自带的插件页能做三件事：装、删、更新。装到二三十个�
 本插件只通过 GitHub 发布。直接执行以下命令即可（DSH 会从 GitHub 在线下载安装，不会在本地留下安装包）：
 
 ```powershell
-dsh plugin --profile desktop add "https://github.com/StarryLumeH/dsh-plugin-custodian/releases/download/v0.1.8/dsh-plugin-custodian-0.1.8.tgz"
+dsh plugin --profile desktop add "https://github.com/StarryLumeH/dsh-plugin-custodian/releases/download/v0.1.9/dsh-plugin-custodian-0.1.9.tgz"
 ```
 
 装好后点左侧栏的 **插件管理器**。
@@ -162,12 +162,12 @@ HMR 模式下 `installBundle` 拒绝覆盖已存在的 bundle（`already-install
 插件管理器自身改为检查 **GitHub Releases 最新正式版**，不再依赖 npm 发布：
 
 - 每次打开 DSH 自动检查一次（可在「关于 → 自身更新设置」改成每周 / 每月 / 关闭）；也可以点「检查更新」手动刷新
-- 读取 `GET https://api.github.com/repos/StarryLumeH/dsh-plugin-custodian/releases/latest`，取 `tag_name`（约定 `v0.1.8` 这种格式），与本地 `package.json` 的 `version` 做 semver 比较；只接受正式版
+- 读取 `GET https://api.github.com/repos/StarryLumeH/dsh-plugin-custodian/releases/latest`，取 `tag_name`（约定 `v0.1.9` 这种格式），与本地 `package.json` 的 `version` 做 semver 比较；只接受正式版
 - 发现更高版本时，在插件页面顶部和「关于」页显示「发现新版本 vX.Y.Z」；点击后打开更新对话框
 - 对话框提供可复制的 PowerShell 命令：用户完全退出 DSH 后，在终端执行该命令，让 `dsh plugin` 直接从 GitHub Release 的 HTTPS 地址下载并安装到当前 profile，不在本地留下安装包文件
 - **不会自动下载、自动安装或替换任何文件**；检查本身只读 GitHub API 元数据
 
-发布新版本时需要：更新 `package.json` 的版本号和上面安装命令中的版本号，在 GitHub Releases 创建对应 tag（如 `v0.1.8`），并上传 `npm pack` 生成的 `dsh-plugin-custodian-0.1.8.tgz`。没有正式版时检查会明确提示；Release 缺少对应 `.tgz` 时对话框会提示去 Release 页面手动下载。更新对话框中的命令会使用检测到的新版本号自动生成。
+发布新版本时需要：更新 `package.json` 的版本号和上面安装命令中的版本号，在 GitHub Releases 创建对应 tag（如 `v0.1.9`），并上传 `npm pack` 生成的 `dsh-plugin-custodian-0.1.9.tgz`。没有正式版时检查会明确提示；Release 缺少对应 `.tgz` 时对话框会提示去 Release 页面手动下载。更新对话框中的命令会使用检测到的新版本号自动生成。
 
 ## 已知限制
 
@@ -190,7 +190,7 @@ HMR 模式下 `installBundle` 拒绝覆盖已存在的 bundle（`already-install
 npm test
 ```
 
-49 项纯逻辑用例、六个页签的真实渲染、**导入三阶段的渲染**（选择页 / 核验页三种结论 / AI 承诺页）、自身更新对话框渲染与命令断言、自定义插件更新源详情页渲染、`pluginManager` 适配链路、宿主装配冒烟（31 条路由 + 写请求来源）、源核验 6 条离线用例（通道不可达 / 三种结论 / latest 解析 / 取消 / 核验中断 / 计划指纹）、更新事务 6 条离线用例、自身更新离线用例（GitHub 正式版比较 / 资产选择 / 命令生成 / 错误映射 / 内置组件拦截）、插件源探测离线用例（存在 / 404 / 超时 / 网络错误）、检测结果保存离线用例（清单格式 / 匹配过滤 / 新装与卸载 / 持久化）、自定义源配置离线用例（URL 校验 / 忽略与自定义互斥 / 保存标记同步 / 更新路由与跳过）、一条结构守卫（分层依赖 / 单一入口 / 客户端单文件 / 前后端规则一致），外加一条发布包边界检查（确保 `docs/`、`test/` 不会被打进发布用 tarball）。
+49 项纯逻辑用例、六个页签的真实渲染、**导入三阶段的渲染**（选择页 / 核验页三种结论 / AI 承诺页）、自身更新对话框渲染与命令断言、自定义插件更新源详情页渲染、`pluginManager` 适配链路、宿主装配冒烟（31 条路由 + 写请求来源）、源核验 6 条离线用例（通道不可达 / 三种结论 / latest 解析 / 取消 / 核验中断 / 计划指纹）、更新事务 6 条离线用例、自身更新离线用例（GitHub 正式版比较 / 资产选择 / 命令生成 / 错误映射 / 内置组件拦截）、插件源探测离线用例（存在 / 404 / 超时 / 网络错误）、检测结果保存离线用例（清单格式 / 匹配过滤 / 新装与卸载 / 持久化）、自定义源配置离线用例（URL 校验 / 忽略与自定义互斥 / 保存标记同步 / 更新路由与跳过）、显示设置离线用例（0/1 持久化 / 重开读取 / 旧字段迁移 / 非法值拒绝）、一条结构守卫（分层依赖 / 单一入口 / 客户端单文件 / 前后端规则一致），外加一条发布包边界检查（确保 `docs/`、`test/` 不会被打进发布用 tarball）。
 
 没有构建步骤：`client.js` 就是发布产物，宿主直接执行 `index.js`。
 

@@ -123,6 +123,11 @@ window.__ModuleLoader__.load({
       'manage.manageGroups': ['管理分组', 'Manage groups'],
       'manage.setDefault': ['设置默认分组', 'Set default group'],
       'manage.displayStyle': ['插件显示样式', 'Display style'],
+      'manage.groupDisplayStyle': ['分组显示样式', 'Group display style'],
+      'manage.folder': ['文件夹', 'Folder'],
+      'manage.groupState': ['分组展开/收起', 'Group expand / collapse'],
+      'manage.expand': ['展开', 'Expand'],
+      'manage.collapse': ['收起', 'Collapse'],
       'manage.batch': ['插件批量管理', 'Batch manage plugins'],
       'manage.expandAll': ['展开全部分组', 'Expand all groups'],
       'manage.collapseAll': ['折叠全部分组', 'Collapse all groups'],
@@ -686,6 +691,28 @@ window.__ModuleLoader__.load({
       );
     }
 
+    /** 分组文件夹视图里的大文件夹图标（类似系统文件夹的黄/橙配色）。 */
+    function FolderIcon({ size = 64 }) {
+      const width = size;
+      const height = Math.round(size * 0.76);
+      return h(
+        'svg',
+        {
+          width,
+          height,
+          viewBox: '0 0 64 48',
+          'aria-hidden': 'true',
+          style: { display: 'block', flex: '0 0 auto' },
+        },
+        h('path', {
+          d: 'M3 11a5 5 0 0 1 5-5h13.5a4 4 0 0 1 3.2 1.6L29 13h27a5 5 0 0 1 5 5v23a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5Z',
+          fill: '#E6A637',
+        }),
+        h('rect', { x: 4, y: 18, width: 56, height: 27, rx: 5, fill: '#F7C85A' }),
+        h('rect', { x: 10, y: 15, width: 34, height: 6, rx: 3, fill: '#FFE4A0', opacity: 0.9 }),
+      );
+    }
+
     // ══════════════════════════════════════════════════════════════════════
     // 分区 A · 接口（只认 /plugin-custodian 前缀；同源 fetch）
     // ══════════════════════════════════════════════════════════════════════
@@ -803,6 +830,10 @@ window.__ModuleLoader__.load({
 .ph-group{border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-1);overflow:hidden}
 .ph-group+.ph-group{margin-top:8px}
 .ph-orders{position:relative;display:flex;flex-direction:column}
+.ph-folder-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:22px 16px;padding:6px 2px}
+.ph-folder{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 4px;border:0;border-radius:12px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.ph-folder:hover{background:var(--dsw-alias-bg-layer-2)}
+.ph-folder-name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;font-size:12.5px;color:var(--dsw-alias-label-primary)}
 .ph-drop-line{position:absolute;left:0;right:0;height:2px;border-radius:2px;background:var(--dsw-alias-brand-primary);opacity:0;pointer-events:none;transition:top .09s ease-out,opacity .09s ease-out;z-index:3}
 .ph-group--drag{position:relative;z-index:5;border-color:var(--dsw-alias-brand-primary);box-shadow:var(--dsw-elevation-prominent);cursor:grabbing}
 .ph-drag{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-left:auto;border-radius:6px;border:1px solid transparent;color:var(--dsw-alias-label-secondary);cursor:grab;user-select:none;touch-action:none;flex:0 0 auto}
@@ -2060,6 +2091,9 @@ window.__ModuleLoader__.load({
       const plugins = snapshot.plugins;
       const groups = snapshot.groups;
       const defaultGroupId = snapshot.defaultGroupId;
+      const pluginDisplayMode = snapshot.settings?.pluginDisplay === 1 ? 'list' : 'card';
+      const groupDisplayMode = snapshot.settings?.groupDisplay === 0 ? 'folder' : 'list';
+      const groupExpandedDefault = snapshot.settings?.groupExpanded !== 0;
 
       // 事件处理器可能拿到上一次渲染的闭包，这里始终指向最新的分组数组
       const groupsRef = useRef(groups);
@@ -2089,6 +2123,32 @@ window.__ModuleLoader__.load({
       const [moving, setMoving] = useState(null);
       const [uninstalling, setUninstalling] = useState(null);
       const [styleOpen, setStyleOpen] = useState(false);
+      const [groupDisplayOpen, setGroupDisplayOpen] = useState(false);
+      const [openFolder, setOpenFolder] = useState(null);
+
+      const updateViewSetting = useCallback(
+        async (patch) => {
+          try {
+            const result = await api.settings(patch);
+            setSnapshot((prev) =>
+              prev
+                ? { ...prev, settings: { ...prev.settings, ...(result?.settings ?? patch) } }
+                : prev,
+            );
+            await reload();
+          } catch (error) {
+            toast(error.message, 'bad');
+          }
+        },
+        [api, reload, setSnapshot, toast],
+      );
+
+      // 分组展开/收起设置变化时，立即应用到全部分组；下次进入直接按保存值初始化。
+      useEffect(() => {
+        const next = {};
+        if (!groupExpandedDefault) for (const group of groups) next[group.id] = true;
+        setCollapsed(next);
+      }, [groupExpandedDefault]);
 
       const byGroup = useMemo(() => {
         const map = new Map(groups.map((group) => [group.id, []]));
@@ -2272,12 +2332,12 @@ window.__ModuleLoader__.load({
         const name = `${base}${index}`;
         const id = `g${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
         const next = [...current, { id, name, order: current.length }];
-        setCollapsed((prev) => ({ ...prev, [id]: false }));
+        setCollapsed((prev) => ({ ...prev, [id]: !groupExpandedDefault }));
         setRenaming(id);
         setRenameValue(name);
         setRenameError(null);
         commitGroups(next, defaultGroupId);
-      }, [defaultGroupId, commitGroups, t]);
+      }, [defaultGroupId, commitGroups, groupExpandedDefault, t]);
 
       const commitRename = useCallback(
         (group) => {
@@ -2429,7 +2489,6 @@ window.__ModuleLoader__.load({
       const batchSet = (name) =>
         setBatch((prev) => (prev.includes(name) ? prev.filter((item) => item !== name) : [...prev, name]));
 
-      const displayMode = snapshot.display === 'list' ? 'list' : 'card';
       const groupMode = mode === 'groups';
       const defaultMode = mode === 'default';
       const batchMode = mode === 'batch';
@@ -2437,13 +2496,11 @@ window.__ModuleLoader__.load({
       // 全局折叠：只要还有分组是展开的，按钮的动作就是"全部折叠"
       const allCollapsed = groups.length > 0 && groups.every((group) => collapsed[group.id] === true);
       const toggleAllGroups = () => {
-        if (allCollapsed) {
-          setCollapsed({});
-          return;
-        }
+        const nextExpanded = allCollapsed;
         const next = {};
-        for (const group of groups) next[group.id] = true;
+        if (!nextExpanded) for (const group of groups) next[group.id] = true;
         setCollapsed(next);
+        void updateViewSetting({ groupExpanded: nextExpanded ? 1 : 0 });
       };
 
       const toolbar = h(
@@ -2462,7 +2519,15 @@ window.__ModuleLoader__.load({
         ),
         h(
           Button,
-          { icon: displayMode === 'list' ? 'list' : 'grid', onClick: () => setStyleOpen(true) },
+          {
+            icon: groupDisplayMode === 'folder' ? 'folderOpen' : 'list',
+            onClick: () => setGroupDisplayOpen(true),
+          },
+          t('manage.groupDisplayStyle'),
+        ),
+        h(
+          Button,
+          { icon: pluginDisplayMode === 'list' ? 'list' : 'grid', onClick: () => setStyleOpen(true) },
           t('manage.displayStyle'),
         ),
         h(
@@ -2549,7 +2614,7 @@ window.__ModuleLoader__.load({
           actions,
         );
 
-        if (displayMode === 'list') {
+        if (pluginDisplayMode === 'list') {
           return h(
             'div',
             { key: plugin.name, className: 'ph-row' },
@@ -2688,7 +2753,7 @@ window.__ModuleLoader__.load({
                 'div',
                 { className: 'ph-group-body' },
                 members.length
-                  ? displayMode === 'list'
+                  ? pluginDisplayMode === 'list'
                     ? h('div', { className: 'ph-rows' }, members.map(renderPlugin))
                     : h('div', { className: 'ph-grid' }, members.map(renderPlugin))
                   : h(Empty, null, t('manage.emptyGroup')),
@@ -2738,6 +2803,70 @@ window.__ModuleLoader__.load({
             )
           : null;
 
+      const openFolderGroup = groups.find((group) => group.id === openFolder) ?? null;
+      const folderMembers = openFolderGroup ? byGroup.get(openFolderGroup.id) ?? [] : [];
+      const folderView = h(
+        Fragment,
+        null,
+        h(
+          'div',
+          { className: 'ph-folder-grid' },
+          groups.map((group) =>
+            h(
+              'button',
+              {
+                key: group.id,
+                type: 'button',
+                className: 'ph-folder',
+                title: group.name,
+                onClick: () => setOpenFolder((prev) => (prev === group.id ? null : group.id)),
+              },
+              h(FolderIcon, { size: 68 }),
+              h('span', { className: 'ph-folder-name' }, group.name),
+            ),
+          ),
+        ),
+        openFolderGroup
+          ? h(
+              'div',
+              { className: 'ph-section' },
+              h(
+                'div',
+                { style: { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' } },
+                h(
+                  'div',
+                  { className: 'ph-section-title' },
+                  h(Icon, { name: 'folderOpen', size: 14 }),
+                  openFolderGroup.name,
+                ),
+                h('span', { className: 'ph-faint' }, `${folderMembers.length} ${t('manage.countSuffix')}`),
+                h(
+                  'span',
+                  { style: { marginLeft: 'auto' } },
+                  h(
+                    Button,
+                    {
+                      size: 'sm',
+                      variant: 'ghost',
+                      icon: 'x',
+                      title: t('common.close'),
+                      'aria-label': t('common.close'),
+                      onClick: () => setOpenFolder(null),
+                    },
+                    null,
+                  ),
+                ),
+              ),
+              folderMembers.length
+                ? pluginDisplayMode === 'list'
+                  ? h('div', { className: 'ph-rows' }, folderMembers.map(renderPlugin))
+                  : h('div', { className: 'ph-grid' }, folderMembers.map(renderPlugin))
+                : h(Empty, null, t('manage.emptyGroup')),
+            )
+          : null,
+        builtinBlock,
+      );
+
       return h(
         Fragment,
         null,
@@ -2745,14 +2874,16 @@ window.__ModuleLoader__.load({
         batchBar,
         snapshot.caps.manager ? null : h(Notice, { tone: 'warn', icon: 'alert' }, t('about.limitManager')),
         plugins.length
-          ? h(
-              'div',
-              { className: 'ph-orders', ref: listRef },
-              groupBlocks,
-              builtinBlock,
-              // 插入指示线：位置与显隐全部由 moveDrag 直接写 style，不经过 React
-              h('div', { className: 'ph-drop-line', ref: dropLineRef }),
-            )
+          ? groupDisplayMode === 'folder'
+            ? folderView
+            : h(
+                'div',
+                { className: 'ph-orders', ref: listRef },
+                groupBlocks,
+                builtinBlock,
+                // 插入指示线：位置与显隐全部由 moveDrag 直接写 style，不经过 React
+                h('div', { className: 'ph-drop-line', ref: dropLineRef }),
+              )
           : h(Empty, null, t('manage.noPlugins')),
         h(MoveDialog, { open: Boolean(moving), names: moving ?? [], groups, defaultGroupId, onClose: () => setMoving(null) }),
         h(UninstallFlow, { open: Boolean(uninstalling), names: uninstalling ?? [], onClose: () => setUninstalling(null) }),
@@ -2788,8 +2919,23 @@ window.__ModuleLoader__.load({
             h(
               'div',
               { className: 'ph-list-item' },
-              h(Button, { size: 'sm', icon: 'grid', on: displayMode === 'card', onClick: () => api.settings({ display: 'card' }).then(reload).catch((error) => toast(error.message, 'bad')) }, t('manage.card')),
-              h(Button, { size: 'sm', icon: 'list', on: displayMode === 'list', onClick: () => api.settings({ display: 'list' }).then(reload).catch((error) => toast(error.message, 'bad')) }, t('manage.list')),
+              h(Button, { size: 'sm', icon: 'grid', on: pluginDisplayMode === 'card', onClick: () => updateViewSetting({ pluginDisplay: 0 }) }, t('manage.card')),
+              h(Button, { size: 'sm', icon: 'list', on: pluginDisplayMode === 'list', onClick: () => updateViewSetting({ pluginDisplay: 1 }) }, t('manage.list')),
+            ),
+            h(
+              'div',
+              { className: 'ph-list-item' },
+              h('span', { style: { flex: 1 } }, t('manage.groupState')),
+              h(
+                Button,
+                { size: 'sm', icon: 'chevronsUpDown', on: groupExpandedDefault, onClick: () => updateViewSetting({ groupExpanded: 1 }) },
+                t('manage.expand'),
+              ),
+              h(
+                Button,
+                { size: 'sm', icon: 'chevronsDownUp', on: !groupExpandedDefault, onClick: () => updateViewSetting({ groupExpanded: 0 }) },
+                t('manage.collapse'),
+              ),
             ),
             h(
               'div',
@@ -2800,6 +2946,44 @@ window.__ModuleLoader__.load({
                 label: 'showBuiltin',
                 onChange: (next) => api.settings({ showBuiltin: next }).then(reload).catch((error) => toast(error.message, 'bad')),
               }),
+            ),
+          ),
+        ),
+        h(
+          Modal,
+          {
+            open: groupDisplayOpen,
+            title: t('manage.groupDisplayStyle'),
+            icon: 'folderOpen',
+            onClose: () => setGroupDisplayOpen(false),
+            footer: h(Button, { onClick: () => setGroupDisplayOpen(false) }, t('common.close')),
+          },
+          h(
+            'div',
+            { className: 'ph-list' },
+            h(
+              'div',
+              { className: 'ph-list-item' },
+              h(
+                Button,
+                {
+                  size: 'sm',
+                  icon: 'folderOpen',
+                  on: groupDisplayMode === 'folder',
+                  onClick: () => updateViewSetting({ groupDisplay: 0 }),
+                },
+                t('manage.folder'),
+              ),
+              h(
+                Button,
+                {
+                  size: 'sm',
+                  icon: 'list',
+                  on: groupDisplayMode === 'list',
+                  onClick: () => updateViewSetting({ groupDisplay: 1 }),
+                },
+                t('manage.list'),
+              ),
             ),
           ),
         ),
