@@ -47,7 +47,7 @@ DSH 自带的插件页负责装、删、更新。装到二三十个之后，你�
 先完全退出 DeepSeek Harness，再在 PowerShell 中执行：
 
 ```powershell
-dsh plugin --profile desktop add "https://github.com/StarryLumeH/dsh-plugin-custodian/releases/download/v0.2.0/dsh-plugin-custodian-0.2.0.tgz"
+dsh plugin --profile desktop add "https://github.com/StarryLumeH/dsh-plugin-custodian/releases/download/v0.2.1-force.1/dsh-plugin-custodian-0.2.1-force.1.tgz"
 ```
 
 安装完成后重新打开 DeepSeek Harness，在左侧栏点击「插件管理器」即可使用。
