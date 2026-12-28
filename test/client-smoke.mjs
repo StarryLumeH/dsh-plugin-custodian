@@ -569,6 +569,20 @@ try {
   internals.selfUpdateStore.dialog = savedDialog;
 }
 
+// 自定义插件更新源详情页：初始状态、通道名称、列表排除自己。
+assert.equal(internals.otherSource('https://registry.npmmirror.com'), 'https://registry.npmjs.org');
+assert.equal(internals.otherSource('https://registry.npmjs.org'), 'https://registry.npmmirror.com');
+const sourceViewText = collectText(
+  internals.SourceCheckView({ t: tStub, snapshot, api: apiStub, onBack: () => {} }),
+).join('\n');
+assert.ok(sourceViewText.includes('sourceCheck.installed(1)'), '详情页必须显示已安装插件数量');
+assert.ok(sourceViewText.includes('sourceCheck.currentChannel'), '详情页必须显示当前版本拉取通道');
+assert.ok(sourceViewText.includes('channels.mirror'), '通道显示必须包含当前源名称');
+assert.ok(sourceViewText.includes('sourceCheck.notChecked'), '初始状态必须提示还未检测');
+assert.ok(sourceViewText.includes('sourceCheck.check'), '初始状态必须提供一键检测按钮');
+assert.ok(sourceViewText.includes('dsh-pet'), '列表必须显示已安装插件');
+assert.ok(!sourceViewText.includes('dsh-plugin-custodian'), '插件管理器自己不能在检测列表里');
+
 console.log(
   `工厂装配 ok：${declared.size} 条文案，${keys.size} 个在用键，侧栏入口 id=${sidebarEntry.options.id}，` +
     `主面板 key=${mainPanel.options.key}，${EXPECTED.length} 个页签均已真实渲染（共进入 ${visited.size} 个组件），导入三阶段渲染 ok`,

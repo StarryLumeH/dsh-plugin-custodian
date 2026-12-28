@@ -50,6 +50,16 @@ window.__ModuleLoader__.load({
       { url: 'https://registry.npmmirror.com', label: 'channels.mirror', host: 'registry.npmmirror.com' },
     ];
 
+    /** 另一个官方源：只在这两个源之间切换。 */
+    function otherSource(url) {
+      return url === SOURCE_OPTIONS[0].url ? SOURCE_OPTIONS[1].url : SOURCE_OPTIONS[0].url;
+    }
+
+    function channelLabel(t, url) {
+      const option = SOURCE_OPTIONS.find((item) => item.url === url);
+      return option ? `${t(option.label)}（${option.host}）` : url || '—';
+    }
+
     // ══════════════════════════════════════════════════════════════════════
     // 分区 A · 文案（一份表，两个语言；注册进 Client locale）
     // ══════════════════════════════════════════════════════════════════════
@@ -288,6 +298,33 @@ window.__ModuleLoader__.load({
       'channels.pnpm': ['pnpm 实际使用的源', 'Registry pnpm actually uses'],
       'channels.unavailable': ['当前环境读不到 registry 配置', 'Registry configuration is unavailable'],
       'channels.readingSources': ['正在读取 pnpm 的源…', 'Reading the pnpm registry…'],
+      'channels.customUpdateSource': ['自定义插件更新源', 'Custom plugin update source'],
+      'channels.customUpdateSourceDesc': [
+        '自定义配置无法查询到源的插件更新通道',
+        'Custom configuration for update channels when plugin sources cannot be queried',
+      ],
+
+      'sourceCheck.title': ['自定义插件更新源', 'Custom plugin update source'],
+      'sourceCheck.installed': ['您已安装 {n} 款插件', 'You have {n} installed plugins'],
+      'sourceCheck.currentChannel': ['当前版本拉取通道为：{channel}', 'Current version lookup channel: {channel}'],
+      'sourceCheck.notChecked': ['您还未检测插件源', 'Plugin sources have not been checked yet'],
+      'sourceCheck.result': [
+        '{ok}款插件可通过官方源更新，{failed}款插件未查询到或查询失败',
+        '{ok} plugins can be updated from official sources; {failed} were not found or failed',
+      ],
+      'sourceCheck.check': ['一键检测插件源', 'Check plugin sources'],
+      'sourceCheck.checking': ['正在检测插件源…', 'Checking plugin sources…'],
+      'sourceCheck.probing': ['正在检测：{name}（{index}/{total}）', 'Checking: {name} ({index}/{total})'],
+      'sourceCheck.secondCheck': ['更换通道二次检测', 'Recheck with the other source'],
+      'sourceCheck.secondHint': [
+        '建议您点击二次检测，我们会临时在此页面切换至另一个官方源。',
+        'We recommend the second check; we will temporarily switch this page to the other official source.',
+      ],
+      'sourceCheck.done': ['您已完成全部检测', 'All checks are complete'],
+      'sourceCheck.listTitle': ['插件列表', 'Plugins'],
+      'sourceCheck.empty': ['列表中没有插件', 'No plugins in the list'],
+      'sourceCheck.networkTitle': ['网络连接不通畅', 'Network connection issue'],
+      'sourceCheck.networkBody': ['您的网络连接不通畅，请检查后再试。', 'Your network connection is not working well; please check and try again.'],
 
       'backup.listTitle': ['导出精简列表（.dshpm）', 'Export list (.dshpm)'],
       'backup.listBody': ['仅导出插件的名称和版本号。', 'Exports only plugin names and versions.'],
@@ -632,6 +669,7 @@ window.__ModuleLoader__.load({
       updatesCheck: () => request('/updates/check', {}),
       updatesIgnore: (body) => request('/updates/ignore', body),
       updatesApply: (body) => request('/updates/apply', body),
+      sourceProbe: (body) => request('/source/probe', body),
       selfUpdateCheck: () => request('/self-update/check'),
       backupExport: (body) => request('/backup/export', body),
       backupImport: (body) => request('/backup/import', body),
@@ -733,6 +771,8 @@ window.__ModuleLoader__.load({
 .ph-section{display:flex;flex-direction:column;gap:8px}
 .ph-section-title{font-size:13px;font-weight:600;margin:0;display:flex;align-items:center;gap:6px}
 .ph-card-block{border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-1);padding:12px 13px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;row-gap:10px}
+.ph-source-entry{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.ph-source-entry:hover{border-color:var(--dsw-alias-brand-primary)}
 .ph-card-block-main{min-width:0;display:flex;flex-direction:column;gap:2px}
 .ph-card-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto;flex-wrap:nowrap;margin-left:auto}
 .ph-card-actions .ph-btn{min-width:104px;justify-content:center}
@@ -3702,6 +3742,7 @@ window.__ModuleLoader__.load({
     function ChannelsTab() {
       const { t, snapshot, reload, toast, api } = useHub();
       const [busy, setBusy] = useState(null);
+      const [view, setView] = useState('channels');
       // pnpm 的源要单独拉（宿主那边约 0.5s，不能放进首屏快照）
       const [registries, setRegistries] = useState(null);
       const [registriesFailed, setRegistriesFailed] = useState(false);
@@ -3739,6 +3780,10 @@ window.__ModuleLoader__.load({
           setBusy(null);
         }
       };
+
+      if (view === 'sourceCheck') {
+        return h(SourceCheckView, { t, snapshot, api, onBack: () => setView('channels') });
+      }
 
       return h(
         Fragment,
@@ -3783,6 +3828,214 @@ window.__ModuleLoader__.load({
               { className: 'ph-faint' },
               registriesFailed ? t('channels.unavailable') : t('channels.readingSources'),
             ),
+        h(
+          'button',
+          {
+            type: 'button',
+            className: 'ph-card-block ph-source-entry',
+            onClick: () => setView('sourceCheck'),
+          },
+          h(
+            'div',
+            { className: 'ph-card-block-main' },
+            h(
+              'div',
+              { className: 'ph-section-title' },
+              h(Icon, { name: 'globe', size: 14 }),
+              t('channels.customUpdateSource'),
+            ),
+            h('div', { className: 'ph-faint' }, t('channels.customUpdateSourceDesc')),
+          ),
+          h(Icon, { name: 'chevronRight', size: 16 }),
+        ),
+      );
+    }
+
+    /**
+     * 自定义插件更新源：两轮查源（当前通道 / 另一个官方源）。
+     *
+     * 每个插件单独请求宿主探测接口，请求自身的 20 秒超时就是“每检查过一个插件
+     * 重置一次”的计时器。某个插件超时只会终止当前轮并弹出网络提示，不推进
+     * idle → first → done 的轮次状态；已查到的插件会从列表移除，重试时不再检查。
+     */
+    function SourceCheckView({ t, snapshot, api, onBack }) {
+      const selfName = snapshot.self?.name ?? 'dsh-plugin-custodian';
+      const installed = useMemo(
+        () =>
+          (snapshot.plugins ?? [])
+            .filter((plugin) => plugin.name !== selfName)
+            .map((plugin) => ({ name: plugin.name, version: plugin.version ?? null }))
+            .sort((a, b) => a.name.localeCompare(b.name)),
+        [snapshot.plugins, selfName],
+      );
+      const baseChannel = snapshot.settings?.versionChannel || SOURCE_OPTIONS[1].url;
+      const alternateChannel = otherSource(baseChannel);
+      const [remaining, setRemaining] = useState(installed);
+      const [detected, setDetected] = useState(0);
+      const [phase, setPhase] = useState('idle');
+      const [activeChannel, setActiveChannel] = useState(baseChannel);
+      const [checking, setChecking] = useState(false);
+      const [progress, setProgress] = useState(null);
+      const [networkError, setNetworkError] = useState(false);
+      const runIdRef = useRef(0);
+
+      useEffect(
+        () => () => {
+          runIdRef.current += 1;
+        },
+        [],
+      );
+
+      const runRound = async (second) => {
+        if (checking) return;
+        const targetChannel = second ? alternateChannel : baseChannel;
+        setActiveChannel(targetChannel);
+        const runId = runIdRef.current + 1;
+        runIdRef.current = runId;
+        setChecking(true);
+        setProgress(null);
+        const queue = remaining;
+        let passed = 0;
+        let timedOut = false;
+        for (let index = 0; index < queue.length; index += 1) {
+          if (runIdRef.current !== runId) return;
+          const item = queue[index];
+          setProgress({ name: item.name, index: index + 1, total: queue.length });
+          let result;
+          try {
+            result = await api.sourceProbe({ name: item.name, channel: targetChannel });
+          } catch (error) {
+            result = { ok: false, code: 'request-failed', message: error.message };
+          }
+          if (runIdRef.current !== runId) return;
+          if (result?.code === 'timeout') {
+            timedOut = true;
+            break;
+          }
+          if (result?.ok === true) {
+            passed += 1;
+            setRemaining((previous) => previous.filter((entry) => entry.name !== item.name));
+          }
+        }
+        if (runIdRef.current !== runId) return;
+        setChecking(false);
+        setProgress(null);
+        if (passed > 0) setDetected((value) => value + passed);
+        if (timedOut) {
+          setNetworkError(true);
+          return;
+        }
+        setPhase(second ? 'done' : 'first');
+      };
+
+      const statusText =
+        phase === 'idle'
+          ? t('sourceCheck.notChecked')
+          : t('sourceCheck.result', { ok: detected, failed: remaining.length });
+
+      return h(
+        Fragment,
+        null,
+        h(
+          'div',
+          {
+            className: 'ph-card-block',
+            style: { flexDirection: 'column', alignItems: 'stretch' },
+          },
+          h(
+            'div',
+            { style: { display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' } },
+            h(
+              Button,
+              { variant: 'ghost', size: 'sm', disabled: checking, onClick: onBack },
+              t('app.back'),
+            ),
+            h(
+              'div',
+              { className: 'ph-section-title' },
+              h(Icon, { name: 'globe', size: 14 }),
+              t('sourceCheck.title'),
+            ),
+          ),
+          h('div', { className: 'ph-faint' }, t('sourceCheck.installed', { n: installed.length })),
+          h(
+            'div',
+            { className: 'ph-mono' },
+            t('sourceCheck.currentChannel', { channel: channelLabel(t, activeChannel) }),
+          ),
+          h('div', { className: phase === 'idle' ? 'ph-faint' : 'ph-section-title' }, statusText),
+          checking && progress
+            ? h(
+                'div',
+                { className: 'ph-faint' },
+                t('sourceCheck.probing', {
+                  name: progress.name,
+                  index: progress.index,
+                  total: progress.total,
+                }),
+              )
+            : null,
+          phase === 'done'
+            ? h('div', { className: 'ph-chip ph-chip--ok', style: { alignSelf: 'flex-start' } }, t('sourceCheck.done'))
+            : h(
+                'div',
+                { className: 'ph-actions' },
+                h(
+                  Button,
+                  {
+                    variant: 'primary',
+                    icon: 'refresh',
+                    disabled: checking,
+                    onClick: () => runRound(phase === 'first'),
+                  },
+                  checking
+                    ? t('sourceCheck.checking')
+                    : t(phase === 'first' ? 'sourceCheck.secondCheck' : 'sourceCheck.check'),
+                ),
+              ),
+          phase === 'first'
+            ? h(Notice, { icon: 'info' }, t('sourceCheck.secondHint'))
+            : null,
+        ),
+        h(
+          'div',
+          { className: 'ph-section' },
+          h(
+            'div',
+            { className: 'ph-section-title' },
+            h(Icon, { name: 'package', size: 14 }),
+            t('sourceCheck.listTitle'),
+          ),
+          remaining.length
+            ? h(
+                'div',
+                { className: 'ph-list' },
+                remaining.map((item) =>
+                  h(
+                    'div',
+                    { key: item.name, className: 'ph-list-item' },
+                    h(
+                      'div',
+                      { className: 'ph-card-block-main' },
+                      h('div', { className: 'ph-mono' }, item.name),
+                      item.version ? h('div', { className: 'ph-faint' }, `v${item.version}`) : null,
+                    ),
+                  ),
+                ),
+              )
+            : h(Empty, null, t('sourceCheck.empty')),
+        ),
+        h(
+          Modal,
+          {
+            open: networkError,
+            title: t('sourceCheck.networkTitle'),
+            icon: 'alert',
+            onClose: () => setNetworkError(false),
+            footer: h(Button, { onClick: () => setNetworkError(false) }, t('common.close')),
+          },
+          h('p', { style: { margin: 0, lineHeight: 1.7 } }, t('sourceCheck.networkBody')),
+        ),
       );
     }
 
@@ -5642,6 +5895,8 @@ ${list}
         SelfUpdateDialog,
         SelfUpdateBanner,
         selfUpdateStore,
+        SourceCheckView,
+        otherSource,
         promptItemsOf,
         nativeTargetOf,
         openNativeSection,
