@@ -39,7 +39,7 @@ DSH 自带的插件页负责装、删、更新。装到二三十个之后，你�
 - **强制更新**：版本号带 `-force.N` 的发布包属于强制更新。检测到后会显示不可关闭的更新弹窗，帮助你先退出 DSH、更新并重新打开。
 - **紧急使用**：强制更新期间可以申请一次 30 分钟的临时使用时间。确认前需要等待 15 秒；紧急时间到期或状态异常后会回到强制更新弹窗，只有更新到新版本后才能继续使用。
 - **备份与恢复**：将插件分组、备注和安装情况导出为备份包，也可在新环境中导入恢复；导入前会先核验。
-- **一键重置**：按需重置插件环境，并支持恢复。
+- **一键重置**：按需卸载并重新安装所选插件；重置前会提示被忽略自定义源、无法自动恢复的插件，恢复过程可取消、可继续，也可放弃并清理重置备份。
 - **日志导出**：遇到问题时可以导出运行日志用于排查。
 
 ## 安装
@@ -47,7 +47,7 @@ DSH 自带的插件页负责装、删、更新。装到二三十个之后，你�
 先完全退出 DeepSeek Harness，再在 PowerShell 中执行：
 
 ```powershell
-dsh plugin --profile desktop add "https://github.com/StarryLumeH/dsh-plugin-custodian/releases/download/v0.2.2-force.1/dsh-plugin-custodian-0.2.2-force.1.tgz"
+dsh plugin --profile desktop add "https://github.com/StarryLumeH/dsh-plugin-custodian/releases/download/v0.2.3/dsh-plugin-custodian-0.2.3.tgz"
 ```
 
 安装完成后重新打开 DeepSeek Harness，在左侧栏点击「插件管理器」即可使用。

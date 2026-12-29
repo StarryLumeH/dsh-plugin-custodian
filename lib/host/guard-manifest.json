@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "version": "0.2.2-force.1",
+  "version": "0.2.3",
   "files": {
-    "client.js": "07702eb34574b71bb49d2a90f7ac1a42a5af42395454b3ab86e77355273103c2",
+    "client.js": "6343733da602a6966471dc07886a63a515664c6d212f141833fbb35d09cdb3f3",
     "cordis.patch.yml": "dec40cb697b2db1719296ae85f8fe526057f57f19a3f15f1f21893647c69d0af",
     "icon.svg": "218d6580ae75571914b1ae817f238f71c2051d8e18377181bc45bfbaaa34fdaf",
     "index.js": "9f812565cdd64f40804401006402e447ef91a09807570cb549aa5fc2f725d579",
@@ -17,16 +17,16 @@
     "lib/host/import-verify.js": "171db8549f8320f3f466c2c7f38821f710b8d4a196a09b448f002c24312046f9",
     "lib/host/install-result.js": "c5e508563e833061817941fa43fd87c6f61569bef063df4a45ca111bd6c147e1",
     "lib/host/integrity.js": "eda7efffe808198b887482d3036e5392d8fa59a564df47886d1288dbe614d2b3",
-    "lib/host/jobs.js": "4b83dcfddae62848996a2334b031733aec365c1a19440ce78ca388767e7d9e51",
+    "lib/host/jobs.js": "965a87a0f11ece2c1d046791e75895c79e925320017708fbfb80aeb5bfdbdbf3",
     "lib/host/log.js": "1aab006dce99d6bc8ddc55570712d4996633463a0ea9b2dca7de20db85c2354b",
     "lib/host/npm.js": "69e0212bd890f304ea7d2ea521ef90acccdc497c4ff66da32e6eddd47813558e",
     "lib/host/paths.js": "c13e811c3cd2dea958d4dda868f4de747d4f3505eb702570aee77235a8830106",
     "lib/host/range.js": "761d68af61920a06720d50f362da0735406c84fd2f0fdce0c0a18f4ff680a11f",
-    "lib/host/registry.js": "2ded02598b310047671951d30235c1c9fc9c6c60d75dc03fde0eceab942b6282",
+    "lib/host/registry.js": "17298c660390ca8be36e2953ea56ea43c3c869e51f7314c561f36ebe01fbd862",
     "lib/host/release.js": "bdee201c04f60d0dc21391060df0a384e0d6c689842ba93b8d6f522562b84dcf",
-    "lib/host/reset.js": "9de1fca0cd8b9df4a6640b1343b6aa9a3b0bae3254aefb18814581d968b31d68",
-    "lib/host/routes.js": "7f91390dcd07bc390a47ad36cdd0908f2cddc6d1965cec7e8a54326a2ce3d167",
-    "lib/host/service.js": "354a72f04ee99872e0a471830b981e5edfe3ec85ff9a06109dd32ec02d334935",
+    "lib/host/reset.js": "6d138f5b206d5fc1683f0d70e466b83316311859bccd4f996cec39e31f96446f",
+    "lib/host/routes.js": "74b15e9d6f9a9a74085bc333576703889bbb998e66cbab9ef9e9493212a5f068",
+    "lib/host/service.js": "87e55b8793a3699c58b8d9c8882105851cebf44c5877c8f38f578ab5412dc04a",
     "lib/host/source-check.js": "faa3baf2af46e63d8c53ef67b2e97f7451bb1fb5816d7194cac6de90826a2d84",
     "lib/host/store.js": "b65dd64cbbbf8cecbd8111eb01138c13db351076a9b3f064ef69f86e0f8405b5",
     "lib/host/tar.js": "00e3f330777a4cca29a9c07453e92c9c164c8b709ec5c1eda6516e4abf0fe4c1",
@@ -36,6 +36,6 @@
     "lib/host/zip.js": "89460a6afc1267c30c48cbb5d6e749cda3c42af60287b5c53b12249b2afb4516",
     "locale/en.json": "563a42f4b775da793da84257b1ddf8613b98be6f09308c103f5ba2cd9f09d132",
     "locale/zh.json": "2c2e1d8043d602cc93b2d8259991965aade5a676695b46fd5c9543897dccc2f0",
-    "package.json": "2565eaee4907a844f82a21bd748fc7f3ea90a64587859a4122062c68fcaf6f00"
+    "package.json": "8b8166ab4c4b01cb5e3fa81b1ae10e02817db04fb2094b6caeaabb2c1675cc68"
   }
 }

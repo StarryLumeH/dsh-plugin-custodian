@@ -872,6 +872,65 @@ assert.ok(sourceModalText.includes('sourceCheck.sourceUrlLabel'), '弹窗必须�
   internals.selfUpdateStore.dialog = null;
 }
 
+// ── 重置恢复：中断提示、跳过项、放弃清理入口，以及数据范围文案 ──────────────
+{
+  const resetSnapshot = {
+    ...snapshot,
+    reset: {
+      active: true,
+      phase: 'restoring',
+      running: false,
+      interrupted: true,
+      path: 'C:/data/reset-backup.json',
+      plugins: [{ name: 'dsh-plugin-wallpaper-engine', version: '1.5.6' }],
+      restored: [],
+      failures: [],
+      skipped: [{ name: 'dsh-pet', message: '该插件已在自定义源中被忽略，未自动恢复' }],
+      attempts: 0,
+      maxAttempts: 3,
+      pendingCount: 1,
+    },
+  };
+  tabOverride = 'integrity';
+  currentHub = {
+    ctx: { get: () => undefined },
+    t: tStub,
+    snapshot: resetSnapshot,
+    setSnapshot: () => {},
+    reload: noopAsync,
+    toast: () => {},
+    jobs: { run: noopAsync, job: null, busy: false },
+    api: apiStub,
+    loading: false,
+    error: null,
+  };
+  const tree = mainPanel.component();
+  const text = findHostNodes(
+    tree,
+    (node) =>
+      node.type === 'div' &&
+      collectText(node).join('\n').includes('integrity.interruptedHint'),
+  );
+  assert.ok(text.length > 0, '恢复中断时必须显示中断提示');
+  const abandonButtons = findHostNodes(
+    tree,
+    (node) =>
+      node.type === 'button' &&
+      collectText(node).join('').includes('integrity.resetAbandon'),
+  );
+  assert.ok(abandonButtons.length > 0, '未完成的重置必须提供放弃并清理入口');
+  assert.ok(
+    findHostNodes(
+      tree,
+      (node) => node.type === 'div' && collectText(node).join('\n').includes('integrity.skippedRestore'),
+    ).length > 0,
+    '必须展示被忽略自定义源而跳过的插件',
+  );
+  assert.ok(source.includes('重置只备份插件管理器的分组、备注与安装清单，不备份插件私有数据'), '重置文案必须明确不备份插件私有数据');
+  currentHub = null;
+  tabOverride = null;
+}
+
 console.log(
   `工厂装配 ok：${declared.size} 条文案，${keys.size} 个在用键，侧栏入口 id=${sidebarEntry.options.id}，` +
     `主面板 key=${mainPanel.options.key}，${EXPECTED.length} 个页签均已真实渲染（共进入 ${visited.size} 个组件），导入三阶段渲染 ok`,

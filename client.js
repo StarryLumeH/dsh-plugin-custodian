@@ -213,8 +213,8 @@ window.__ModuleLoader__.load({
       'confirm.uninstallWait': ['请稍候 {n}s', 'Wait {n}s'],
       'confirm.resetTitle': ['重置插件', 'Reset plugins'],
       'confirm.resetBody': [
-        '重置会清空该插件所有信息，包括附带环境、配置、文件、数据等，相当于完整卸载并清除所有残留后重新安装插件，插件配置会丢失，是否继续？',
-        'Reset wipes everything the plugin owns — environment, config, files, data — like a full uninstall plus leftover cleanup followed by a reinstall. Plugin configuration is lost. Continue?',
+        '重置会卸载所选插件，清理 profile 内的安装目录与缓存，然后按插件原来的源重新安装。重置备份只包含插件管理器的分组、备注与安装清单，不包含插件私有数据；插件自带的数据目录默认保留。是否继续？',
+        'Reset uninstalls the selected plugins, cleans their install directories and caches inside the profile, then reinstalls them from their configured sources. The reset backup stores only groups, notes and the install list from this plugin manager — not private plugin data; plugin-owned data directories are kept by default. Continue?',
       ],
       'confirm.resetHint': [
         '标为「疑似」的项默认不删除，勾选后才会一并清理。',
@@ -222,6 +222,7 @@ window.__ModuleLoader__.load({
       ],
 
       'job.running': ['正在处理，请不要关闭窗口…', 'Working — please keep this window open…'],
+      'job.cancel': ['取消恢复', 'Cancel restore'],
       'job.progress': ['{done} / {total}', '{done} / {total}'],
 
       'integrity.installed': ['您已安装 {n} 个插件。', 'You have {n} installed plugins.'],
@@ -248,13 +249,14 @@ window.__ModuleLoader__.load({
       'integrity.more': ['…还有 {n} 个文件未列出', '…{n} more files not listed'],
       'integrity.resetTitle': ['重置插件', 'Reset plugins'],
       'integrity.resetBody': [
-        '重置的破坏范围比卸载更大：除本插件外全部卸载并清空附带环境，然后重新安装。',
-        'Reset is broader than uninstall: everything except this plugin is removed with its environment, then reinstalled.',
+        '重置会卸载所选插件并清理 profile 内的安装目录与缓存，再按原来的源重新安装。只备份本插件的分组、备注与安装清单，不备份插件私有数据。',
+        'Reset uninstalls the selected plugins and cleans their install directories and caches inside the profile, then reinstalls them from their original sources. Only this plugin manager’s groups, notes and install list are backed up — not private plugin data.',
       ],
       'integrity.resetAll': ['全部重置', 'Reset all'],
       'integrity.resetCustom': ['自定义重置', 'Reset selected'],
       'integrity.pendingRestart': ['等待重启', 'Waiting for restart'],
       'integrity.restoring': ['恢复中', 'Restoring'],
+      'integrity.interrupted': ['恢复中断', 'Restore interrupted'],
       'integrity.awaitingCheck': ['待您检查', 'Awaiting your review'],
       'integrity.continueRestore': ['继续', 'Continue'],
       'integrity.continueRestoreAgain': ['继续恢复', 'Resume restore'],
@@ -265,8 +267,8 @@ window.__ModuleLoader__.load({
       ],
       'integrity.checkHint': ['检查完毕后请自行核对插件列表、分组与备注，确认无误后点击「结束」。', 'Review the plugin list, groups and notes, then press Finish.'],
       'integrity.resetDone': [
-        '恭喜您，您选定的插件已经重置完成，插件与官方源文件一致，垃圾缓存与插件配置已清空，插件环境已重新下载配置，您可以继续使用了。',
-        'Your plugins have been reset: files match the official source, caches and configuration are cleared, and environments were downloaded again. You can keep using them.',
+        '重置完成：所选插件已重新安装，分组、备注与归属已恢复。插件私有数据目录未被删除，若需要彻底清理请自行处理。',
+        'Reset finished: the selected plugins were reinstalled and groups, notes and assignments were restored. Plugin-owned data directories were not deleted.',
       ],
       'integrity.restartAdvice': ['建议您重启 DeepSeek Harness 后再使用。', 'Restarting DeepSeek Harness is recommended.'],
       'integrity.failuresUninstall': ['未能卸载 / 未能清理', 'Failed to uninstall / clean'],
@@ -278,6 +280,38 @@ window.__ModuleLoader__.load({
       ],
       'integrity.attempts': ['已自动重试 {n} 次（上限 {max}）', '{n} automatic attempts (max {max})'],
       'integrity.pendingCount': ['剩余 {n} 个待恢复', '{n} left to restore'],
+      'integrity.resetIgnoredWarn': [
+        '以下插件已被你在自定义源中忽略源，卸载后无法自动恢复，需要以后手动重新安装：{names}',
+        'These plugins are set to ignore the custom source. They cannot be restored automatically after uninstall and will need a manual reinstall later: {names}',
+      ],
+      'integrity.resetIgnoredAck': [
+        '我已知晓，这些插件不会自动恢复',
+        'I understand these plugins will not be restored automatically',
+      ],
+      'integrity.resetCustomSources': [
+        '以下插件恢复时将使用自定义源：{names}',
+        'These plugins will be restored from their custom sources: {names}',
+      ],
+      'integrity.resetDataScope': [
+        '重置只备份插件管理器的分组、备注与安装清单，不备份插件私有数据；插件自带数据目录默认保留。',
+        'Reset backs up only this plugin manager’s groups, notes and install list — not private plugin data. Plugin-owned data directories are kept by default.',
+      ],
+      'integrity.interruptedHint': [
+        '上次恢复被中断或未完成：已卸载的插件还没有全部恢复。你可以点击「继续恢复」，或放弃恢复并清理重置备份。',
+        'The last restore was interrupted or did not finish. Some uninstalled plugins are still missing. Resume the restore, or abandon it and clean up the reset backup.',
+      ],
+      'integrity.resetAbandon': ['放弃恢复并清理', 'Abandon and clean up'],
+      'integrity.resetAbandonTitle': ['放弃恢复并清理', 'Abandon restore and clean up'],
+      'integrity.resetAbandonBody': [
+        '将删除未完成的重置备份，并清理已不存在插件的分组归属与备注。已卸载的插件不会自动装回，插件私有数据目录不会被删除；这些插件以后需要手动重新安装。',
+        'This deletes the unfinished reset backup and removes group assignments and notes for plugins that are no longer installed. Uninstalled plugins will not be reinstalled automatically, and plugin-owned data directories are not deleted. You will need to reinstall those plugins manually.',
+      ],
+      'integrity.resetAbandonDone': ['已放弃恢复并清理重置备份', 'Restore abandoned and reset backup cleaned up'],
+      'integrity.resetAbandonConfirm': ['确认放弃', 'Abandon'],
+      'integrity.restoreInterruptedToast': ['恢复已被中断，可在重置区域继续恢复或放弃并清理', 'Restore was interrupted. Resume it or abandon it in the Reset section.'],
+      'integrity.restoreFailedToast': ['恢复未完成：{n} 个插件重新安装失败，请查看失败项', 'Restore incomplete: {n} plugins failed to reinstall — review the failures'],
+      'integrity.cancelTooLate': ['安装已经进入写入阶段，暂时无法取消', 'Installation is already being applied and cannot be cancelled right now'],
+      'integrity.skippedRestore': ['跳过的插件', 'Skipped plugins'],
 
       'updates.check': ['检查更新', 'Check for updates'],
       'updates.all': ['点击全部更新', 'Update all'],
@@ -891,6 +925,8 @@ window.__ModuleLoader__.load({
       logExport: (body) => request('/log/export', body),
       resetStart: (body) => request('/reset/start', body),
       resetRestore: () => request('/reset/restore', {}),
+      resetCancel: () => request('/reset/cancel', {}),
+      resetAbandon: () => request('/reset/abandon', {}),
       resetFinish: () => request('/reset/finish', {}),
     };
 
@@ -1490,6 +1526,8 @@ window.__ModuleLoader__.load({
       const [busy, setBusy] = useState(false);
       const running = useRef(false);
       const alive = useRef(true);
+      const cancelRef = useRef(null);
+      const [cancelable, setCancelable] = useState(false);
 
       useEffect(
         () => () => {
@@ -1499,9 +1537,11 @@ window.__ModuleLoader__.load({
       );
 
       const run = useCallback(
-        async (starter, { onDone, onError, silent = false } = {}) => {
+        async (starter, { onDone, onError, silent = false, onCancel = null } = {}) => {
           if (running.current) return null;
           running.current = true;
+          cancelRef.current = onCancel;
+          setCancelable(Boolean(onCancel));
           if (!silent) setBusy(true);
           setJob(null);
           let result = null;
@@ -1539,6 +1579,8 @@ window.__ModuleLoader__.load({
             onError?.(error);
           } finally {
             running.current = false;
+            cancelRef.current = null;
+            if (alive.current) setCancelable(false);
             if (alive.current) {
               if (!silent) await sleep(450);
               if (alive.current) {
@@ -1552,10 +1594,21 @@ window.__ModuleLoader__.load({
         [toast],
       );
 
-      return { job, busy, run };
+      const cancel = useCallback(async () => {
+        const action = cancelRef.current;
+        if (!action) return null;
+        try {
+          return await action();
+        } catch (error) {
+          toast?.(error.message, 'bad');
+          return null;
+        }
+      }, [toast]);
+
+      return { job, busy, run, cancel, cancelable };
     }
 
-    function ProgressDialog({ job, busy, t }) {
+    function ProgressDialog({ job, busy, t, onCancel, cancelable }) {
       const done = job?.done ?? 0;
       const total = job?.total ?? 0;
       const percent = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : null;
@@ -1567,7 +1620,9 @@ window.__ModuleLoader__.load({
           icon: 'loader',
           onClose: () => {},
           wide: true,
-          footer: h(Button, { disabled: true, icon: 'loader' }, t('job.running')),
+          footer: cancelable
+            ? h(Button, { variant: 'ghost', icon: 'circleX', onClick: onCancel }, t('job.cancel'))
+            : h(Button, { disabled: true, icon: 'loader' }, t('job.running')),
         },
         h('div', { style: { display: 'flex', alignItems: 'center', gap: 10 } }, h(Spinner), h('div', null, job?.step || t('job.running'))),
         percent !== null
@@ -1998,7 +2053,13 @@ window.__ModuleLoader__.load({
         HubContext.Provider,
         { value },
         h(Boundary, null, h(PluginHubView)),
-        h(ProgressDialog, { job: jobs.job, busy: jobs.busy, t }),
+        h(ProgressDialog, {
+          job: jobs.job,
+          busy: jobs.busy,
+          t,
+          onCancel: jobs.cancel,
+          cancelable: jobs.cancelable,
+        }),
       );
     }
 
@@ -2874,11 +2935,13 @@ window.__ModuleLoader__.load({
         reset.phase === 'awaiting-restart'
           ? t('integrity.pendingRestart')
           : reset.phase === 'restoring'
-            ? t('integrity.restoring')
+            ? reset.running === true
+              ? t('integrity.restoring')
+              : t('integrity.interrupted')
             : reset.phase === 'awaiting-check'
               ? t('integrity.awaitingCheck')
               : reset.phase;
-      const failedCount = (reset.failures ?? []).filter((item) => (item.stage ?? 'install') !== 'install').length;
+      const failedCount = (reset.failures ?? []).length;
       return h(
         Notice,
         { tone: 'warn', icon: 'alert' },
@@ -4484,11 +4547,22 @@ window.__ModuleLoader__.load({
       const [results, setResults] = useState(null);
       const [resetMode, setResetMode] = useState(null);
       const [resetPicked, setResetPicked] = useState([]);
+      const [resetAckIgnored, setResetAckIgnored] = useState(false);
+      const [abandonOpen, setAbandonOpen] = useState(false);
+      const [abandoning, setAbandoning] = useState(false);
       const [finishMessage, setFinishMessage] = useState(null);
       const [repairing, setRepairing] = useState(false);
       const [skippedIgnored, setSkippedIgnored] = useState([]);
 
       const reset = snapshot.reset ?? { active: false };
+      const resetInterrupted = reset.phase === 'restoring' && reset.running !== true;
+      const resetTargetNames = resetMode === 'custom' ? resetPicked : plugins.map((plugin) => plugin.name);
+      const resetIgnoredTargets = resetTargetNames.filter((name) => ignoredCustomSet.has(name));
+      const resetCustomTargets = resetTargetNames.filter(
+        (name) =>
+          !ignoredCustomSet.has(name) &&
+          Object.prototype.hasOwnProperty.call(customSources, name),
+      );
 
       const runCheck = async (names) => {
         setResults(null);
@@ -4526,9 +4600,10 @@ window.__ModuleLoader__.load({
 
       const startReset = async (only) => {
         setFinishMessage(null);
-        await jobs.run(() => api.resetStart({ only }), {
+        await jobs.run(() => api.resetStart({ only, allowIgnored: resetAckIgnored }), {
           onDone: async (result) => {
             setResetMode(null);
+            setResetAckIgnored(false);
             await reload();
             const failed = result.result?.failed ?? [];
             if (failed.length) toast(t('integrity.resetPartial', { n: failed.length }), 'bad');
@@ -4539,11 +4614,43 @@ window.__ModuleLoader__.load({
 
       const continueReset = async () => {
         await jobs.run(() => api.resetRestore(), {
-          onDone: async () => {
+          onCancel: async () => {
+            const result = await api.resetCancel();
+            if (result?.status === 'too-late') toast(t('integrity.cancelTooLate'), 'bad');
+            return result;
+          },
+          onDone: async (job) => {
             await reload();
-            toast(t('integrity.awaitingCheck'), 'ok');
+            const payload = job?.result ?? {};
+            const installFailures = (payload.failures ?? []).filter(
+              (item) => (item.stage ?? 'install') === 'install',
+            );
+            if (payload.cancelled || payload.interrupted) {
+              toast(t('integrity.restoreInterruptedToast'), 'bad');
+              return;
+            }
+            if (payload.timedOut || installFailures.length) {
+              toast(t('integrity.restoreFailedToast', { n: installFailures.length || 1 }), 'bad');
+              return;
+            }
+            if (payload.phase === 'awaiting-check') toast(t('integrity.awaitingCheck'), 'ok');
           },
         });
+      };
+
+      const abandonReset = async () => {
+        if (abandoning) return;
+        setAbandoning(true);
+        try {
+          await api.resetAbandon();
+          await reload();
+          setAbandonOpen(false);
+          setFinishMessage(t('integrity.resetAbandonDone'));
+        } catch (error) {
+          toast(error.message, 'bad');
+        } finally {
+          setAbandoning(false);
+        }
       };
 
       const finishReset = async () => {
@@ -4690,11 +4797,34 @@ window.__ModuleLoader__.load({
                     reset.phase === 'awaiting-check'
                       ? h(Button, { key: 'finish', variant: 'primary', icon: 'check', onClick: finishReset }, t('integrity.finish'))
                       : null,
+                    reset.phase === 'awaiting-restart' ||
+                    reset.phase === 'restoring' ||
+                    reset.phase === 'awaiting-check'
+                      ? h(
+                          Button,
+                          {
+                            key: 'abandon',
+                            variant: 'ghost',
+                            icon: 'trash',
+                            onClick: () => setAbandonOpen(true),
+                          },
+                          t('integrity.resetAbandon'),
+                        )
+                      : null,
                   ]
                 : [
                     h(
                       Button,
-                      { key: 'all', variant: 'danger', icon: 'rotate', disabled: !plugins.length, onClick: () => setResetMode('all') },
+                      {
+                        key: 'all',
+                        variant: 'danger',
+                        icon: 'rotate',
+                        disabled: !plugins.length,
+                        onClick: () => {
+                          setResetAckIgnored(false);
+                          setResetMode('all');
+                        },
+                      },
                       t('integrity.resetAll'),
                     ),
                     h(
@@ -4705,6 +4835,7 @@ window.__ModuleLoader__.load({
                         disabled: !plugins.length,
                         onClick: () => {
                           setResetPicked(plugins.map((p) => p.name));
+                          setResetAckIgnored(false);
                           setResetMode('custom');
                         },
                       },
@@ -4721,14 +4852,45 @@ window.__ModuleLoader__.load({
                   'div',
                   { className: 'ph-list-item', style: { flexWrap: 'wrap' } },
                   h(Icon, { name: 'info', size: 13 }),
-                  h('span', { className: 'ph-chip ph-chip--warn' }, reset.phase),
+                  h(
+                    'span',
+                    { className: 'ph-chip ph-chip--warn' },
+                    resetInterrupted
+                      ? t('integrity.interrupted')
+                      : reset.phase === 'restoring'
+                        ? t('integrity.restoring')
+                        : reset.phase === 'awaiting-restart'
+                          ? t('integrity.pendingRestart')
+                          : reset.phase === 'awaiting-check'
+                            ? t('integrity.awaitingCheck')
+                            : reset.phase,
+                  ),
                   h('span', { className: 'ph-faint' }, reset.path),
                   h('span', { className: 'ph-mono' }, t('integrity.attempts', { n: reset.attempts ?? 0, max: reset.maxAttempts ?? 3 })),
                 ),
                 reset.phase === 'awaiting-restart'
                   ? h(Notice, { tone: 'warn', icon: 'alert' }, t('integrity.restartHint'))
                   : null,
+                resetInterrupted
+                  ? h(Notice, { tone: 'warn', icon: 'alert' }, t('integrity.interruptedHint'))
+                  : null,
                 reset.phase === 'awaiting-check' ? h(Notice, { tone: 'ok', icon: 'circleCheck' }, t('integrity.checkHint')) : null,
+                reset.skipped?.length
+                  ? h(
+                      'div',
+                      { className: 'ph-list' },
+                      h('div', { className: 'ph-faint' }, `${t('integrity.skippedRestore')} · ${reset.skipped.length}`),
+                      reset.skipped.map((item, index) =>
+                        h(
+                          'div',
+                          { key: `skipped-${item.name}-${index}`, className: 'ph-list-item' },
+                          h(Icon, { name: 'info', size: 13 }),
+                          h('span', null, item.name),
+                          h('span', { className: 'ph-faint', style: { flex: 1 } }, item.message ?? item.reason ?? ''),
+                        ),
+                      ),
+                    )
+                  : null,
                 reset.failures?.length
                   ? h(
                       Fragment,
@@ -4820,7 +4982,9 @@ window.__ModuleLoader__.load({
                 seconds: 15,
                 variant: 'danger',
                 icon: 'rotate',
-                disabled: resetMode === 'custom' && !resetPicked.length,
+                disabled:
+                  (resetMode === 'custom' && !resetPicked.length) ||
+                  (resetIgnoredTargets.length > 0 && !resetAckIgnored),
                 label: t('integrity.resetAll'),
                 waitLabel: (n) => t('confirm.uninstallWait', { n }),
                 onClick: () => startReset(resetMode === 'custom' ? resetPicked : null),
@@ -4829,7 +4993,62 @@ window.__ModuleLoader__.load({
           },
           h('div', null, t('confirm.resetBody')),
           resetMode === 'custom' ? h(PluginPicker, { plugins, picked: resetPicked, setPicked: setResetPicked }) : null,
+          resetCustomTargets.length
+            ? h(
+                Notice,
+                { tone: 'info', icon: 'info' },
+                t('integrity.resetCustomSources', { names: resetCustomTargets.join('、') }),
+              )
+            : null,
+          resetIgnoredTargets.length
+            ? h(
+                Notice,
+                { tone: 'bad', icon: 'alert' },
+                h(
+                  'div',
+                  { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
+                  h('span', null, t('integrity.resetIgnoredWarn', { names: resetIgnoredTargets.join('、') })),
+                  h(
+                    'label',
+                    { style: { display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' } },
+                    h('input', {
+                      type: 'checkbox',
+                      checked: resetAckIgnored,
+                      onChange: (event) => setResetAckIgnored(event.target.checked),
+                    }),
+                    h('span', null, t('integrity.resetIgnoredAck')),
+                  ),
+                ),
+              )
+            : null,
+          h('div', { className: 'ph-faint' }, t('integrity.resetDataScope')),
           h('div', { className: 'ph-faint' }, t('integrity.restartHint')),
+        ),
+        h(
+          Modal,
+          {
+            open: abandonOpen,
+            title: t('integrity.resetAbandonTitle'),
+            icon: 'trash',
+            onClose: () => {
+              if (!abandoning) setAbandonOpen(false);
+            },
+            footer: h(
+              Fragment,
+              null,
+              h(
+                Button,
+                { variant: 'ghost', disabled: abandoning, onClick: () => setAbandonOpen(false) },
+                t('common.cancel'),
+              ),
+              h(
+                Button,
+                { variant: 'danger', disabled: abandoning, onClick: abandonReset },
+                t('integrity.resetAbandonConfirm'),
+              ),
+            ),
+          },
+          h('div', null, t('integrity.resetAbandonBody')),
         ),
       );
     }

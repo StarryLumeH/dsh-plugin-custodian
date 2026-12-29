@@ -31,7 +31,7 @@ assert.equal(MOUNT_PATH, '/plugin-custodian');
 
 // ── 路由表 ────────────────────────────────────────────────────────────────
 const routes = createRoutes(new Proxy({}, { get: () => async () => null }));
-assert.equal(routes.length, 37, `端点数量变了（${routes.length}），记得同步文档`);
+assert.equal(routes.length, 39, `端点数量变了（${routes.length}），记得同步文档`);
 const seen = new Set();
 for (const route of routes) {
   const key = `${route.method} ${route.path}`;
